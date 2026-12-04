@@ -6,7 +6,7 @@
 import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-import { AdminMenus, type AdminMenusItem } from "@itandsy/design-system";
+import { AdminMenus, type AdminMenusItem, TopNavigation } from "@itandsy/design-system";
 
 import { ROUTES } from "@/shared/constants";
 
@@ -89,13 +89,18 @@ type AdminLayoutProps = {
 // ============================================
 
 /**
- * 관리자 앱 셸 — 좌측 사이드 메뉴(AdminMenus) + 우측 본문
+ * 관리자 앱 셸 — 사이드 메뉴(1200px 이상) 또는 상단 바(1200px 미만) + 본문
  *
  * 관리자 화면(메인·직원 관리 등)을 감싸는 레이아웃이다. 사이드바는 Figma `.FFFT/Admin Menus`
  * (빌드인 프로필 33px, 메뉴 너비 288px)를 DS `AdminMenus`로 구성하고, 현재 경로로 활성 메뉴를 표시한다.
+ * 1200px 미만에서는 사이드바를 숨기고 DS `TopNavigation`(Figma `TTTF/Top Navigation` 자리)의
+ * 햄버거로 같은 메뉴를 슬라이드 패널(`AdminMenus` `variant="modal"`)로 연다.
  *
  * ## 사용 시 주의사항
- * - 본문은 DS 템플릿(`AdminMain`·`AdminTablePage`)이 `h-screen`으로 자체 스크롤하므로 셸도 화면 높이로 고정한다.
+ * - 셸은 화면 높이로 고정하고, 본문 영역은 상단 바를 뺀 나머지 높이를 채운다. 본문의 DS 템플릿
+ *   (`AdminMain`·`AdminTablePage`)은 기본이 `h-screen`이므로 페이지에서 `className="h-full"`을 넘겨야
+ *   상단 바가 보이는 폭에서 화면 아래로 넘치지 않는다.
+ * - `TopNavigation` 로고는 DS에 "PetPotion" 심볼로 고정돼 있다(로고 prop 없음).
  * - 메뉴 클릭·로그아웃은 아직 로그만 남긴다(UI 단계). 내비게이션·로그아웃 API는 동작/API 단계에서 연결한다.
  *
  * @param props - {@link AdminLayoutProps}
@@ -125,6 +130,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
   // ============================================
   return (
     <div className="flex h-screen w-full bg-background-normal-normal">
+      {/* 1200px 이상: 좌측 사이드바 */}
       <AdminMenus
         isBuildIn
         sideMenuWidth={SIDE_MENU_WIDTH}
@@ -133,9 +139,27 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
         items={MENU_ITEMS}
         currentPath={pathname}
         onLogoutClick={handleLogoutClick}
-        className="shrink-0"
+        className="hidden shrink-0 lg:flex"
       />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* 1200px 미만: 상단 바 + 햄버거 메뉴 (DS가 1200px 이상에서 스스로 숨긴다) */}
+        <TopNavigation
+          renderMenu={({ close }) => (
+            <AdminMenus
+              variant="modal"
+              isBuildIn
+              sideMenuWidth={SIDE_MENU_WIDTH}
+              nickName={SAMPLE_NICKNAME}
+              image={profileAvatar.src}
+              items={MENU_ITEMS}
+              currentPath={pathname}
+              onLogoutClick={handleLogoutClick}
+              onCloseClick={close}
+            />
+          )}
+        />
+        <div className="min-h-0 flex-1">{children}</div>
+      </div>
     </div>
   );
 };

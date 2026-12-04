@@ -285,7 +285,9 @@ const EmployeeList = ({ listType, organizationName }: EmployeeListProps) => {
   }));
 
   return (
+    // h-full: AdminLayout 본문 영역(상단 바를 뺀 높이)을 채운다 — DS 기본 h-screen이면 상단 바만큼 넘친다.
     <AdminTablePage
+      className="h-full"
       titleBar={titleBar}
       subTitleBar={SUB_TITLE_BAR}
       header={header}

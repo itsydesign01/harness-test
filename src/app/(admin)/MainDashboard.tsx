@@ -91,7 +91,12 @@ const CARDS: MainCardItem[] = [
  */
 const MainDashboard = () => {
   return (
-    <AdminMain titleBar={<TitleBar titlesProps={TITLES} actions={false} />} mainCard={<MainCard cards={CARDS} />} />
+    // h-full: AdminLayout 본문 영역(상단 바를 뺀 높이)을 채운다 — DS 기본 h-screen이면 상단 바만큼 넘친다.
+    <AdminMain
+      className="h-full"
+      titleBar={<TitleBar titlesProps={TITLES} actions={false} />}
+      mainCard={<MainCard cards={CARDS} />}
+    />
   );
 };
 
