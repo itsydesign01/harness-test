@@ -40,10 +40,11 @@ const COLUMN_WIDTH = {
 } as const;
 
 /**
- * 셀 공통 클래스 — Figma 셀은 패딩 없이 60px 높이 고정이다.
+ * 셀 공통 클래스 — Figma 행은 구분선을 포함해 60px 높이 고정이다.
+ * Figma는 구분선(1px)을 행 위에 겹쳐 그리지만 DS 행은 `border-b`로 1px을 더하므로 셀을 59px로 둔다.
  * DS 셀 기본 패딩(px-24 py-18)을 걷어내고, 고정 너비보다 긴 텍스트가 줄바꿈되지 않게 한다.
  */
-const CELL_CLASS = "h-[60px] p-0 whitespace-nowrap";
+const CELL_CLASS = "h-[59px] p-0 whitespace-nowrap";
 
 /** 처리 완료 상태의 라벨 (승인 대기는 버튼으로 표시) */
 const STATUS_LABEL: Record<
