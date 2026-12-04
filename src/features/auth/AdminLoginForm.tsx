@@ -82,6 +82,9 @@ const AdminLoginForm = () => {
         onPasswordValueChange={setPassword}
         onLoginClick={handleLoginClick}
         onSignUpClick={() => setIsInquiryOpen(true)}
+        // DS 루트는 h-full이라 부모가 높이를 줘야 좌측 영역이 화면 끝까지 찬다(Figma 1920×960).
+        // 좌우 배치(md 이상)에서만 화면 높이로 고정하고, 세로 배치(모바일)는 콘텐츠 높이를 따른다.
+        className="md:h-dvh"
       />
       <SignUpInquiryDialog open={isInquiryOpen} onOpenChange={setIsInquiryOpen} />
     </>
