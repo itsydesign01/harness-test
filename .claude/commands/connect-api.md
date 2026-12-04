@@ -91,20 +91,15 @@ Phase E: E2E 검증 — pending
 ## Phase D: 코드 품질 & 최적화
 
 > **시작 조건**: Phase C 체크포인트 통과
-> **완료 조건**: tsc 에러 0개 + code-reviewer 🔴 Critical 0개
+> **완료 조건**: tsc 에러 0개
 
 11. `pnpm type-check` 실행하여 타입 에러 확인 (앱 + `optional` 프로그램 둘 다 검사)
-12. code-reviewer 서브에이전트로 자동 리뷰
-13. 🔴 Critical 있으면 즉시 수정
-14. `/simplify` 실행하여 API 호출 패턴 중복, 에러 핸들링 일관성, 불필요한 상태 관리 자동 검토 & 수정
 
 ### ✅ Phase D 체크포인트
 
 ```
 ✅ Phase D 완료
 - tsc 에러: 0개
-- code-reviewer: Critical 0 / Warning N / Info N
-- /simplify: 완료
 ```
 
 ---
@@ -147,46 +142,25 @@ Phase E: E2E 검증 — pending
 
 ## 완료 후 안내
 
-> "API 연결이 완료되었습니다. 전체 검증을 하려면 `/verify [페이지 경로]`를, 코드 리뷰를 하려면 `/review`를 실행해주세요."
+> "API 연결이 완료되었습니다. 전체 검증을 하려면 `/verify-screen [route] [figma-url]`을 실행해주세요."
 
 ---
 
-## Definition of Done (checker 판정 항목)
-
-> checker(`.claude/agents/checker.md`)는 **이 목록만** 근거로 항목별 PASS/FAIL을 판정한다. 판정 대상 파일은 maker 신고를 믿지 말고 `git status --porcelain`(추적+미추적, `node_modules` 제외)으로 직접 산출한다. 각 항목은 **명령 실행·파일 읽기·grep**만으로 확인 가능해야 하며, 확인 불가하면 FAIL(사유: 확인 불가)이다.
+## Definition of Done
 
 ### 공통 (design·logic·connect-api 3단계 동일)
 
 1. `pnpm type-check` 종료 코드 0 — 타입 에러 0건 (`tsc --noEmit` + `optional` 프로그램 둘 다 통과해야 한다)
 2. 변경 파일 대상 `pnpm exec eslint <변경 파일…>` 에러 0건 (warning은 FAIL 아님)
-3. 변경 파일에 `dark:` 유틸 클래스 0건 — grep 결과 0 (`.claude/hooks/quality-check.js`가 BLOCK하는 항목)
+3. 변경 파일에 `dark:` 유틸 클래스 0건 — grep 결과 0
 4. DS(`@itandsy/design-system`)에 이미 있는 컴포넌트를 새로 구현한 파일 0건 — 신규 컴포넌트는 DS 미제공임이 확인돼야 한다
 5. 같은 필드 그룹에서 DS `negative` 입력(`TextField`/`TextBox`/`ComboBox`)과 `FieldErrorText` 병기 0건
 6. 레이어 의존성 위반 0건 — `app → layouts → features → entities → shared` 단방향, `../` 상대경로 import 0건
 7. 파일명·네이밍 규칙 준수 — 컴포넌트 PascalCase + 화살표 함수 `export default`, 훅·유틸·상수·타입·스토어 kebab-case + named export
 8. import 순서 준수 — React/Next → 외부 → `@/shared` → `@/entities` → `@/features` → `@/layouts` → `@/app` → `@/assets` → 상대경로 (`simple-import-sort/imports` 에러 0)
-9. 추측값 0건 — 단계 입력 자료(Figma·제공된 명세)에서 확인되지 않은 값·동작·문구·필드를 만들어 넣지 않았고, 불명확한 항목은 구현하지 않고 openQuestions로 보고돼 있다
+9. 추측값 0건 — 단계 입력 자료(Figma·제공된 명세)에서 확인되지 않은 값·동작·문구·필드를 만들어 넣지 않았고, 불명확한 항목은 구현하지 않고 질문으로 보고돼 있다
 10. 변경 파일의 export된 컴포넌트·훅·유틸·타입에 TSDoc 주석 존재
 
-### connect-api 단계 고유
-
-11. 잔여 API TODO 0건 — 이번 범위 파일에 API 연결 대기 TODO(`(connect-api)` 병기분 포함) grep 결과 0
-12. 요청/응답 타입이 제공된 API 명세와 1:1 — **필드명·optional 여부·enum 값**까지 명세 그대로 (재명명·임의 추가·값 변형 0건)
-13. Query Key가 `src/shared/constants/query-keys.constant.ts`에 등록되고, 해당 쿼리 훅이 그 키를 사용
-14. 제공된 명세의 에러 코드별 분기 구현 — 검증(필드 오류 → RHF `setError`)·비즈니스 거절·네트워크/서버(500)·세션 만료(401) 각각의 처리가 코드에 존재
-15. 로딩·에러·Empty 상태 UI 반영 — Empty는 `EmptyState`(`@/shared/ui`) 사용
-16. 배치 준수 — 조회 API·쿼리는 `entities/[domain]/`, 변경(뮤테이션)은 `features/[domain]/`, 파일은 슬라이스 루트(`[domain].api.ts`/`[domain].type.ts`)
-
-### 런타임 (스모크 결과로만 판정)
-
-> checker는 브라우저를 직접 띄울 수 없다. 아래 항목은 프롬프트로 전달된 **스모크(smoke) 결과**로만 판정한다. **스모크 결과가 없거나 `ran:false`면 확인 불가 → FAIL**이다. 스모크 없이 PASS를 주지 않는다.
-
-17. 대상 페이지 렌더 성공 — `render:true` (에러 화면·빈 화면 아님)
-18. 콘솔 error 0건 — `consoleErrors` 빈 배열 (warning은 무시)
-19. 네트워크 4xx/5xx 실패 0건 — `networkFailures` 빈 배열
-
-### 테스트
-
-20. 테스트 회귀 0건 — `pnpm test` 종료 코드 0. 기존 테스트가 깨지지 않았는지만 판정한다. (테스트 **신규 작성**은 이 단계의 DoD가 아니다 — 필요하면 test-writer 에이전트로 별도 진행)
+## 입력
 
 입력(도메인·오퍼레이션 범위 또는 API 정보 — 스웨거 URL·엔드포인트 명세 등): $ARGUMENTS
