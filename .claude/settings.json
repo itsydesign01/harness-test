@@ -20,6 +20,7 @@
       "Bash(pnpm exec prettier:*)",
       "Bash(pnpm exec vitest:*)",
       "Bash(pnpm exec lint-staged)",
+      "Bash(bash *ds-usage.sh:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git status:*)",

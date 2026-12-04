@@ -37,9 +37,9 @@ Find these by reading content, not names: a repo may have renamed, edited, or ex
 
 These stay in the repo. Remove from them only what goes with a retired item, and what a harness file covers.
 
-- `design` and `logic` commands.
 - `test-writer` agent. Its test-writing rules overlap the harness `testing` rule.
 - Not decided yet: whether the `connect-api` command is replaced by the `connect-api` skill. Make it class 6.
+- Not decided yet: when the `design` and `logic` commands are replaced by the `build-screen` skill. Make each whole command class 6, including the parts `build-screen` covers.
 
 ## Not evidence
 

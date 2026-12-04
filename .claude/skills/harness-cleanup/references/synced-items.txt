@@ -1,12 +1,11 @@
 # Harness items the sync sends to this repo. Written by the harness sync; do not edit.
+skills/build-screen
 skills/connect-api
 skills/create-issue
 skills/create-pr
-skills/ds-usage
 skills/git-commit
 skills/harness-cleanup
 skills/orca-orchestration
-skills/planning-docs
 skills/verify-screen
 rules/architecture
 rules/code-docs

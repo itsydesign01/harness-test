@@ -3,7 +3,7 @@ name: verify-screen
 description: Verify an implemented page in a real browser with Playwright MCP — render per viewport, compare with the Figma design, and optionally check behavior and API calls. Runs only when the user invokes /verify-screen.
 disable-model-invocation: true
 argument-hint: "[route] [figma-url]"
-allowed-tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_close, Bash(pnpm dev), Bash(rm -rf .playwright-mcp), Read, Grep, Glob
+allowed-tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_close, Bash(pnpm dev), Bash(rm -rf .playwright-mcp), mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Grep, Glob
 ---
 
 Screen checks are slow and costly, so they run only when the user asks with `/verify-screen`. Code checks (lint, types, tests) belong to the hooks and CI, not here. Report to the user in Korean.
@@ -15,7 +15,7 @@ Arguments: $ARGUMENTS
 1. Route: take it from the arguments. If none is given, ask the user. Never derive it from a screen ID or folder name; developers decide routes.
 2. Figma: the design node URL from the arguments or the conversation. Without one, skip the design comparison in step 2 and say so in the report.
 3. Dev server: check whether it already answers (`browser_navigate` to `http://localhost:3000<route>`, or the port the user named). If not, ask the user before starting `pnpm dev`. If you start it, stop it when done.
-4. Screen definition: get the screen's `문구` and `상태 정의` with the `planning-docs` skill, from the Figma URL or the screen ID. If the project has no planning documents in AX Portal or AX Portal is not connected, skip the copy and state checks below and say so in the report.
+4. Screen definition: get the screen's `문구` and `상태 정의` as `.claude/skills/build-screen/references/planning-docs.md` says, from the Figma URL or the screen ID. If that file is missing, the project has no planning documents in AX Portal, or AX Portal is not connected, skip the copy and state checks below and say so in the report.
 
 ## 2. Viewports
 
