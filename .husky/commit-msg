@@ -1,0 +1,4 @@
+# Commit-msg 훅: 커밋 메시지가 .github/github_rules.md의 타입 규칙을 따르는지 검사
+# - 규칙 정본은 commitlint.config.mjs (문서의 타입 표를 그대로 옮긴 것)
+# - 긴급 상황에서 우회하려면 git commit --no-verify
+pnpm exec commitlint --edit "$1"

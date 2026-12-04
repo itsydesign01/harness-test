@@ -1,0 +1,5 @@
+# Pre-commit 훅: 커밋 전 코드 품질 검사
+# - staged 파일만 검사하여 빠른 피드백 제공
+# - Prettier 포맷팅 자동 적용
+# - ESLint 자동 수정 (에러 시 실패, 경고는 통과)
+pnpm exec lint-staged

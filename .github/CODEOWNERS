@@ -1,0 +1,18 @@
+# 코드 소유자 — 해당 경로가 바뀐 PR에 자동으로 리뷰어가 지정된다.
+#
+# ⚠️ 이 보일러플레이트를 복사한 프로젝트에서 할 일:
+#   1. 아래 @itandsy/CHANGE-ME 를 실제 팀(@org/team) 또는 개인 핸들(@user)로 교체
+#   2. 저장소 Settings → Branches에서 main·dev 보호 규칙에 "Require review from Code Owners" 활성화
+#   (교체 전까지는 존재하지 않는 팀이라 자동 지정이 동작하지 않는다)
+
+# 기본 소유자
+* @itandsy/CHANGE-ME
+
+# 빌드·배포·품질 게이트 — 변경 파급이 커서 별도 확인이 필요한 경로
+/.github/            @itandsy/CHANGE-ME
+/Dockerfile          @itandsy/CHANGE-ME
+/next.config.mjs     @itandsy/CHANGE-ME
+/eslint.config.mjs   @itandsy/CHANGE-ME
+/vitest.config.mts   @itandsy/CHANGE-ME
+/src/proxy.ts        @itandsy/CHANGE-ME
+/src/shared/lib/     @itandsy/CHANGE-ME

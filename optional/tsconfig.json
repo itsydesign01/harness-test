@@ -1,0 +1,35 @@
+// optional/ 전용 타입체크 프로그램.
+//
+// optional/ 는 복사해서 쓰는 예제 코드라 루트 tsconfig의 exclude 대상이다 — 포함시키면
+// 웹뷰용 global.d.ts의 Window 확장이 앱 전역 타입으로 새어나간다. 그렇다고 검증에서 빼면
+// 아무도 실행하지 않는 코드가 그대로 복사되므로, 프로그램을 분리해 따로 검사한다.
+//
+// 이 안의 파일들은 "복사된 뒤의 경로"(@/shared/utils/webview/... 등)로 서로를 참조한다 —
+// 복사 후 import를 손보지 않아도 되게 하려는 의도다. 그 결과 제자리에서는 경로가 해석되지
+// 않으므로, 아래 paths가 복사 대상 경로를 현재 위치로 되돌려 매핑한다.
+// 매핑 대상은 optional/webview/README.md의 복사 절차와 1:1로 대응한다.
+//
+// 실행: pnpm type-check:optional (CI의 Type check 단계에 포함)
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // 루트와 산출물이 겹치지 않게 별도 경로에 쓴다
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo",
+    // paths는 상속되지 않고 통째로 대체되므로 루트의 @/* 도 함께 다시 선언한다
+    // TS 5.9+: baseUrl 대신 "*" 와일드카드로 optional/ 루트를 지정한다
+    "paths": {
+      "*": ["./*"],
+      "@/shared/utils/webview": ["./webview/utils/index.ts"],
+      "@/shared/utils/webview/*": ["./webview/utils/*"],
+      "@/shared/lib/axios-webview": ["./webview/lib/axios-webview.ts"],
+      "@/shared/hooks/use-kakao-share": ["./webview/hooks/use-kakao-share.ts"],
+      "@/shared/hooks/use-network-status": ["./webview/hooks/use-network-status.ts"],
+      "@/shared/hooks/use-webview-back-handler": ["./webview/hooks/use-webview-back-handler.ts"],
+      "@/shared/hooks/use-webview-broadcast": ["./webview/hooks/use-webview-broadcast.ts"],
+      "@/app/providers/webview": ["./webview/providers/index.ts"],
+      "@/*": ["../src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}

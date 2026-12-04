@@ -1,0 +1,80 @@
+/*
+ * @itandsy/design-system 스타일 로드 (Tailwind v4 앱 정본 순서 — DS 0.3.x)
+ * - tailwindcss: v4 유틸리티 엔진 + preflight
+ * - theme.css  : DS 토큰 @theme 등록 → 앱에서 bg-primary-normal·text-label-normal 등 유틸 생성 + IntelliSense
+ * - styles.css : 런타임 CSS 변수(:root/@media) + 컴포넌트 스타일
+ *
+ * 순서 중요: theme.css는 반드시 @import "tailwindcss" 뒤, styles.css 앞.
+ * theme.css의 반응형 값(--spacing-webResponsive-* 등)은 styles.css의 :root/@media가 공급하므로 동반 필수.
+ *
+ * styles.css는 자체 완결 Tailwind 빌드라 베이스 유틸(.flex-col 등)까지 담고 있다 → itandsy 레이어로 격리한다.
+ * components 뒤(DS 컴포넌트가 preflight에 밀리지 않음) · utilities 앞(앱의 sm:/md: 반응형이 DS 베이스 유틸을 이김).
+ * 레이어 순서 변경은 Turbopack 핫리로드가 잡지 못하므로 dev 서버 재시작이 필요하다.
+ *
+ * 글꼴은 next/font/local(src/app/fonts)만 쓴다 — DS fonts.css를 함께 import하면 동일한 Pretendard가
+ * 이중 등록돼 preload한 사본이 버려진다.
+ */
+@layer theme, base, components, itandsy, utilities;
+
+@import "tailwindcss";
+@import "@itandsy/design-system/theme.css";
+@import "@itandsy/design-system/styles.css" layer(itandsy);
+@source "../../node_modules/@itandsy/design-system/dist";
+
+/* xs(0~599px)는 DS theme.css의 자동 생성분에 없어 손으로 선언한다. */
+@theme {
+  --breakpoint-xs: 0px;
+}
+
+/* 레이어 밖 :root라 DS의 @layer theme 선언보다 우선 — DS가 참조하는 "Pretendard"를 next/font 사본으로 흡수한다. */
+:root {
+  --font-sans: var(--font-pretendard), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+@layer base {
+  html {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  body {
+    width: 100%;
+    min-height: 100dvh;
+  }
+}
+
+/* 브라우저 자동완성(autofill) 시 크롬·사파리가 입력 칸에 강제하는 연청/노랑 배경을 아예 그리지 않게 한다.
+   UA의 background-color는 !important로도 못 이기므로, 배경 페인트를 글자 모양으로 한정(background-clip: text)해
+   사실상 무배경으로 만든다 — 특정 색으로 덮지 않으므로 회색 카드·다크 테마 등 어떤 배경 위에서도 안전하다.
+   TextField뿐 아니라 모든 입력 요소(input·textarea·select) 공통.
+   (:autofill 표준 셀렉터는 미지원 브라우저에서 셀렉터 리스트 전체가 무효화되므로 별도 규칙로 분리) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--color-label-normal);
+  caret-color: var(--color-label-normal);
+}
+
+input:autofill,
+textarea:autofill,
+select:autofill {
+  -webkit-background-clip: text;
+  background-clip: text;
+  caret-color: var(--color-label-normal);
+}
+
+/* 다이얼로그가 열릴 때 레이아웃 시프트 방지 (레이어 밖에서 선언하여 최고 우선순위)
+   — 클래스명은 CommonDialog의 scrollLockClassName 기본값과 맞춘다. */
+body.dialog-open {
+  overflow: hidden !important;
+  padding-right: var(--scrollbar-width, 0px) !important;
+}

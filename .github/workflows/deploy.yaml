@@ -1,0 +1,82 @@
+# 배포 워크플로우 템플릿 — 프로젝트별 값 교체 전까지는 수동 실행(workflow_dispatch)만 허용한다.
+#
+# 이 보일러플레이트를 복사한 프로젝트에서 할 일:
+#   1. IMAGE_NAME을 프로젝트 이미지로 교체 (예: ghcr.io/itandsy/<프로젝트명>)
+#   2. api_base_url 두 곳을 프로젝트 API 주소로 교체
+#   3. NEXT_PUBLIC_BASE_PATH를 배포 경로에 맞게 설정 (루트 배포면 "")
+#   4. NEXT_PUBLIC_SITE_URL을 실제 도메인으로 교체 (metadataBase·canonical·sitemap이 쓴다)
+#      Dockerfile은 저장소 루트에 이미 있다 — .next/standalone 을 복사하는 형태이며,
+#      그러려면 빌드 단계에 NEXT_OUTPUT=standalone 이 전달돼야 한다 (아래 build-args에 포함).
+#   5. Docker 빌드 안에서 @itandsy/design-system(GitHub Packages 비공개 패키지)을 받을 인증 확인
+#      — 정본은 design-system 패키지 설정(Package settings → Manage Actions access)에서
+#      이 저장소에 Read 권한을 추가하는 것(ci.yml의 Install dependencies 주석과 동일, 로테이션 불필요).
+#      그게 어려운 경우에만 read:packages 토큰을 BuildKit secret으로 전달한다
+#      (아래 secrets: 의 ghcr_token 참조 — Dockerfile에서 --mount=type=secret 으로 소비).
+#   6. 아래 on: 블록의 push 트리거 주석을 해제
+name: Build and Push Image
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+  #     - staging
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/itandsy/CHANGE-ME # ← 프로젝트 이미지명으로 교체
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine image tag
+        id: set-image-tag
+        run: |
+          TIMESTAMP=$(TZ='Asia/Seoul' date +'%Y%m%d-%H%M')
+          SHORT_SHA=${GITHUB_SHA::8}
+
+          if [ "${GITHUB_REF}" == "refs/heads/main" ]; then
+            echo "image_tag=prod-${TIMESTAMP}-${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "api_base_url=https://CHANGE-ME/api/v1" >> $GITHUB_OUTPUT
+            echo "site_url=https://CHANGE-ME" >> $GITHUB_OUTPUT
+          else
+            echo "image_tag=dev-${TIMESTAMP}-${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "api_base_url=https://CHANGE-ME/api/v1" >> $GITHUB_OUTPUT
+            echo "site_url=https://CHANGE-ME" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=${{ steps.set-image-tag.outputs.api_base_url }}
+            NEXT_PUBLIC_SITE_URL=${{ steps.set-image-tag.outputs.site_url }}
+            NEXT_PUBLIC_BASE_PATH=
+            NEXT_OUTPUT=standalone
+          secrets: |
+            ghcr_token=${{ secrets.GHCR_TOKEN }}
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ steps.set-image-tag.outputs.image_tag }}
+            ${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true

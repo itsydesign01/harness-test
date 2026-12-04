@@ -1,0 +1,102 @@
+# Claude 자동 PR 리뷰 — anthropics/claude-code-action@v1
+#
+# 인증은 Claude Max 구독의 OAuth 토큰을 쓴다(모델 사용료가 구독에 포함되므로 추가 지출이 없다).
+# 발급: 로컬에서 `claude setup-token` → 출력된 토큰을 저장소 Secret CLAUDE_CODE_OAUTH_TOKEN 으로 등록.
+#
+# 의존성 설치 스텝을 의도적으로 넣지 않는다. 세 가지 이유가 한꺼번에 걸린다.
+#   1. 기계 검증(lint·type-check·format·test·validate:docs·build)은 ci.yml이 이미 한다.
+#   2. node_modules가 없으면 .claude/hooks/stop-gate.js가 즉시 통과한다(261행). 설치하면 그 훅이
+#      npm run / npx 를 부르는데, 이 저장소는 pnpm 전용이고 .claude/settings.json이 npm·npx를 deny한다.
+#   3. 액션 스텝의 env 블록이 잡 레벨 env를 가려(action.yml 376행 주석) NODE_AUTH_TOKEN이 전달되지 않는다.
+#      비공개 패키지 @itandsy/design-system 설치가 필요해지면 액션 앞의 별도 스텝에서 끝내야 한다.
+
+name: Claude PR Review
+
+on:
+  pull_request:
+    # ci.yml과 커버리지를 맞춘다.
+    branches: [main, dev]
+    types: [opened, synchronize, ready_for_review]
+    # Dependabot PR은 package.json·pnpm-lock.yaml만 건드리므로 이 필터에서 자연히 빠진다.
+    # 덕분에 allowed_bots도 Dependabot Secret 이중 등록도 필요 없다
+    # (액션은 allowed_bots 기본값이 빈 문자열이라 봇 기동을 애초에 차단한다).
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "docs/**"
+      - "*.md"
+      - "eslint.config.mjs"
+      - "next.config.mjs"
+
+# 연속 푸시로 모델 호출이 중첩되는 것을 막는다 (ci.yml과 같은 관례).
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude 코드 리뷰
+    # draft PR에서는 돌리지 않는다 — private 저장소는 Actions 분이 과금된다.
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      pull-requests: write
+      # 공식 Claude GitHub App 인증이 OIDC 토큰 교환을 쓴다 — 빠지면 액션이 시작조차 못 한다.
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Claude review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          # 인라인 코멘트 분류 스텝(action.yml 431~439행)은 ANTHROPIC_API_KEY만 받는다.
+          # OAuth 토큰 경로에서는 키가 없으므로 꺼 둔다 — 인라인 코멘트가 즉시 게시된다.
+          # 분류기가 걸러 주던 더미 코멘트는 아래 프롬프트에서 금지한다.
+          classify_inline_comments: "false"
+
+          # 푸시마다 총평 코멘트가 쌓이지 않게 한 건을 갱신한다.
+          use_sticky_comment: "true"
+          # 봇 코멘트를 리뷰 문맥에서 뺀다.
+          exclude_comments_by_actor: "*[bot]"
+          # 액션이 붙이는 정형 "Fix this" 링크는 CLAUDE.md의 "사람이 쓴 톤" 규약과 어긋난다.
+          include_fix_links: "false"
+
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            이 PR을 리뷰한다. 저장소 루트 CLAUDE.md가 리뷰 규약의 정본이며
+            그 내용을 이 프롬프트에 다시 옮겨 적지 않는다.
+
+            CI(.github/workflows/ci.yml)가 lint, type-check, format:check, test,
+            validate:docs, build를 이미 돌린다. 기계가 판정하는 항목은 중복해서
+            지적하지 말고, 기계 검사가 잡지 못하는 아래 축에 집중한다.
+
+            - 레이어 의존성 위반 (app → layouts → features → entities → shared)
+            - @itandsy/design-system에 이미 있는 컴포넌트의 자체 재구현
+            - 상수 배치 — 참조 횟수가 아니라 리터럴 값이 몇 곳에 존재하는지로 판단한다
+            - React Compiler가 켜져 있는데 새로 추가된 useMemo/useCallback/React.memo
+            - 서버와 클라이언트 페칭 경로 혼동 (axiosInstance와 serverFetch)
+            - 문서가 내용을 복사해 둔 파일(globals.css, package.json 등)이 바뀌었는데
+              그 사본을 든 문서가 함께 갱신되지 않은 경우
+
+            코드 지적은 mcp__github_inline_comment__create_inline_comment 로
+            해당 라인에 인라인으로 남긴다 (confirmed: true).
+            총평은 gh pr comment 로 한 건만 남긴다.
+            리뷰 내용을 코멘트가 아닌 메시지로만 출력하지 않는다.
+
+            시험용 더미 코멘트("test", "dbg" 등)를 절대 게시하지 않는다.
+            지적할 것이 없으면 그렇게 한 줄로 적고 끝낸다.
+
+          claude_args: |
+            --max-turns 25
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"

@@ -1,0 +1,26 @@
+# pnpm 설정 (단일 패키지 — 워크스페이스 패키지 목록은 없음)
+
+# 네이티브 빌드 스크립트 허용 (pnpm 11은 기본 차단)
+# - sharp: Next.js 이미지 최적화 네이티브 바이너리
+# - unrs-resolver: eslint-import-resolver-typescript용 네이티브 리졸버
+# - msw: postinstall이 public/mockServiceWorker.js 사본을 최신으로 맞춘다
+allowBuilds:
+  msw: true
+  sharp: true
+  unrs-resolver: true
+
+# @itandsy/design-system은 GitHub Packages 배포본이라 minimumReleaseAge 게이트에서 제외
+minimumReleaseAgeExclude:
+  - "@itandsy/design-system"
+
+# next가 고정한 postcss 8.4.31은 sourceMappingURL 경로 탐색 취약점(GHSA-fxqj-rqcc-2cmp 등)이 남아 있다.
+# 8.5.x는 같은 메이저의 하위 호환 릴리스이므로 전이 의존성을 패치 버전으로 끌어올린다.
+overrides:
+  postcss: "^8.5.23"
+  # next가 별도로 끌어오는 sharp가 0.35.0 미만이라 libvips CVE 4건이 남는다.
+  # 직접 의존성과 같은 버전으로 통일한다.
+  sharp: "^0.35.3"
+  # ESLint 툴체인이 minimatch를 통해 끌어오는 brace-expansion DoS(CVE-2026-14257 및 우회).
+  # 1.x·4.x 두 계열이 동시에 존재하므로 계열별로 패치 하한을 건다.
+  "brace-expansion@1": "^1.1.18"
+  "brace-expansion@5": "^5.0.9"

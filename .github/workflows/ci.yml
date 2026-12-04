@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint · Type-check · Test · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # GitHub Packages의 private 패키지 읽기 권한
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 이 저장소는 pnpm 전용 (버전은 package.json packageManager 필드 기준)
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          # pnpm 11.9.0(packageManager)이 Node 22.13+ 를 요구한다 — 20으로 두면
+          # Setup Node 단계에서 죽어 이후 검증이 아예 실행되지 않는다.
+          node-version: 22
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@itandsy"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          # @itandsy/design-system은 GitHub Packages의 비공개 패키지다.
+          #
+          # 기본 GITHUB_TOKEN은 "이 저장소가 그 패키지에 접근 권한을 받은 경우"에만 통한다.
+          # 권한이 없으면 ERR_PNPM_FETCH_403으로 여기서 멈춘다 — 새 저장소를 만들 때마다
+          # design-system 패키지 설정(Package settings → Manage Actions access)에서
+          # 해당 저장소에 Read 권한을 추가해야 한다. 이 방식이 정본이다(로테이션 불필요).
+          #
+          # 그게 어려운 경우에만 read:packages PAT를 저장소 Secret NPM_AUTH_TOKEN으로
+          # 등록한다(만료 시 갱신 필요). 아래 폴백이 그 경로다.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm type-check
+
+      - name: Format check
+        run: pnpm format:check
+
+      # 단위·컴포넌트 테스트 (vitest + Testing Library, 네트워크는 MSW가 가로챈다)
+      - name: Test
+        run: pnpm test
+
+      # 문서 드리프트 검사 — 검사 항목 목록은 scripts/validate-docs.mjs 헤더 주석이 정본이다.
+      - name: Validate docs
+        run: pnpm validate:docs
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: /api/v1
+          NEXT_PUBLIC_BASE_PATH: ""
