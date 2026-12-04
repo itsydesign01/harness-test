@@ -14,7 +14,6 @@ Phase B: 컴포넌트 매핑 — pending
 Phase C: UI 구현 — pending
 Phase D: 코드 품질 — pending
 Phase E: 검증 루프 — pending
-Phase F: 자동 리뷰 — pending
 ```
 
 **각 Phase 시작 시 → in_progress로 변경, 완료 시 → completed로 변경. 반드시 순서대로.**
@@ -58,11 +57,8 @@ Phase F: 자동 리뷰 — pending
 > **시작 조건**: Phase A 체크포인트 통과
 > **완료 조건**: 모든 Figma 컴포넌트가 design-system 매핑 또는 신규 생성으로 분류됨
 
-6. CLAUDE.md의 Code Connect 매핑 테이블 확인 → Figma 컴포넌트를 `@itandsy/design-system` 컴포넌트로 변환
+6. `ds-usage` 스킬로 조회 → Figma 컴포넌트를 `@itandsy/design-system` 컴포넌트로 변환
 7. **모든 값을 Figma 코드에서 정확히 추출** — props(variant/size/color), 텍스트, 크기, 색상, 간격, 아이콘, 레이아웃 구조 등 **어떤 값도 추측 금지**. 확인 불가 시 사용자에게 질문
-8. 라이브러리에 있는 컴포넌트는 **절대 새로 만들지 마**. 반드시 import
-9. 라이브러리에 없는 컴포넌트만 새로 생성 — **슬라이스 루트에 `PascalCase.tsx`**로 둔다(`features/[domain]/Xxx.tsx`). 슬라이스는 flat이므로 `components/` 같은 세그먼트 폴더를 만들지 않는다
-10. Props가 부족하면 새로 만들지 말고 **사용자에게 알려줘**
 
 ### ✅ Phase B 체크포인트
 
@@ -82,7 +78,6 @@ Phase F: 자동 리뷰 — pending
 
 11. 모든 뷰포트의 디자인을 **Tailwind 반응형 클래스로 하나의 컴포넌트에 구현**
     - 브레이크포인트는 **min-width mobile-first**(`sm:600` / `md:992` / `lg:1200`): 기본값(xs)을 먼저 쓰고 **값이 달라지는 지점에만** `sm:`/`md:`/`lg:`를 얹는다. 값이 같은 구간에 접두사를 중복 부착하지 않는다
-    - `webResponsive-*` spacing 토큰에는 브레이크포인트 접두사를 붙이지 않는다 (CSS 변수가 자동 전환)
     - 표준 bp로 표현할 수 없는 지점만 커스텀 브레이크포인트 사용
 12. 순수 UI만: 레이아웃, 컴포넌트 배치, 스타일링, 반응형
 13. 이벤트 핸들러는 빈 함수 (`console.log`만)
@@ -114,8 +109,6 @@ Phase F: 자동 리뷰 — pending
 > **완료 조건**: tsc 에러 0개
 
 20. Props 타입은 컴포넌트 파일 밖으로 분리 — 형제 `Component.type.ts` **또는** `@/shared/types` 집중 배치 중 하나(둘 다 허용), `import type` 사용
-21. TSDoc 주석
-22. Import 순서(`simple-import-sort` 그룹 순): React/Next → 외부 라이브러리(`@itandsy/design-system` 포함) → `@/shared` → `@/entities` → `@/features` → `@/layouts` → `@/app` → `@/assets` → 상대경로
 23. `cn()` 유틸리티로 Tailwind 관리
 24. `pnpm type-check` 실행하여 타입 에러 확인 (앱 + `optional` 프로그램 둘 다 검사)
 
@@ -163,26 +156,6 @@ Phase F: 자동 리뷰 — pending
 
 ---
 
-## Phase F: 자동 리뷰 & 최적화
-
-> **시작 조건**: Phase E에서 사용자 승인 완료
-> **완료 조건**: code-reviewer 🔴 Critical 0개 + /simplify 완료
-
-31. code-reviewer 서브에이전트를 호출하여 아키텍처·네이밍·타입 규칙 위반 여부 자동 리뷰
-32. 리뷰 결과에서 🔴 Critical이 있으면 즉시 수정
-33. `/simplify` 실행하여 코드 재사용성·중복·효율성 자동 검토 & 수정
-    - 특히 Tailwind 클래스 중복, 불필요한 래퍼 컴포넌트, 라이브러리 컴포넌트 미활용 등 확인
-
-### ✅ Phase F 체크포인트
-
-```
-✅ Phase F 완료
-- code-reviewer: Critical 0 / Warning N / Info N
-- /simplify: 완료
-```
-
----
-
 ## 완료 후 안내
 
 **모든 TODO가 completed인지 확인한 후** 사용자에게 다음 단계 안내:
@@ -190,50 +163,27 @@ Phase F: 자동 리뷰 — pending
 > "UI 구현이 완료되었습니다. 다음 단계를 선택해주세요:
 >
 > - 기능 로직 구현: `/logic [Figma 디스크립션 URL]`
-> - 추가 검증만: `/verify [페이지 경로]`"
+> - 추가 검증만: `/verify-screen [route] [figma-url]`"
 
 **이 단계에서는 절대 기능 로직이나 API를 구현하지 마. UI만.**
 
 ---
 
-## Definition of Done (checker 판정 항목)
-
-> checker(`.claude/agents/checker.md`)는 **이 목록만** 근거로 항목별 PASS/FAIL을 판정한다. 판정 대상 파일은 maker 신고를 믿지 말고 `git status --porcelain`(추적+미추적, `node_modules` 제외)으로 직접 산출한다. 각 항목은 **명령 실행·파일 읽기·grep**만으로 확인 가능해야 하며, 확인 불가하면 FAIL(사유: 확인 불가)이다.
+## Definition of Done
 
 ### 공통 (design·logic·connect-api 3단계 동일)
 
 1. `pnpm type-check` 종료 코드 0 — 타입 에러 0건 (`tsc --noEmit` + `optional` 프로그램 둘 다 통과해야 한다)
 2. 변경 파일 대상 `pnpm exec eslint <변경 파일…>` 에러 0건 (warning은 FAIL 아님)
-3. 변경 파일에 `dark:` 유틸 클래스 0건 — grep 결과 0 (`.claude/hooks/quality-check.js`가 BLOCK하는 항목)
+3. 변경 파일에 `dark:` 유틸 클래스 0건 — grep 결과 0
 4. DS(`@itandsy/design-system`)에 이미 있는 컴포넌트를 새로 구현한 파일 0건 — 신규 컴포넌트는 DS 미제공임이 확인돼야 한다
 5. 같은 필드 그룹에서 DS `negative` 입력(`TextField`/`TextBox`/`ComboBox`)과 `FieldErrorText` 병기 0건
 6. 레이어 의존성 위반 0건 — `app → layouts → features → entities → shared` 단방향, `../` 상대경로 import 0건
 7. 파일명·네이밍 규칙 준수 — 컴포넌트 PascalCase + 화살표 함수 `export default`, 훅·유틸·상수·타입·스토어 kebab-case + named export
 8. import 순서 준수 — React/Next → 외부 → `@/shared` → `@/entities` → `@/features` → `@/layouts` → `@/app` → `@/assets` → 상대경로 (`simple-import-sort/imports` 에러 0)
-9. 추측값 0건 — 단계 입력 자료(Figma·제공된 명세)에서 확인되지 않은 값·동작·문구·필드를 만들어 넣지 않았고, 불명확한 항목은 구현하지 않고 openQuestions로 보고돼 있다
+9. 추측값 0건 — 단계 입력 자료(Figma·제공된 명세)에서 확인되지 않은 값·동작·문구·필드를 만들어 넣지 않았고, 불명확한 항목은 구현하지 않고 질문으로 보고돼 있다
 10. 변경 파일의 export된 컴포넌트·훅·유틸·타입에 TSDoc 주석 존재
 
-### design 단계 고유
-
-11. Figma에서 읽은 **화면 구성 요소가 전부 반영** — 누락 0건 (읽은 노드 대비 대조)
-12. 4대 상태(Default·Loading·Empty·Error) 중 **디자인에 존재하는 상태 처리** 존재 · Empty는 `EmptyState`(`@/shared/ui`) 사용
-13. 화면 문구가 **Figma 텍스트와 문자 단위 일치** — 추측·의역·placeholder 텍스트 0건
-14. 반응형이 mobile-first — 기본값(xs)이 먼저 오고 **값이 달라지는 bp에만** `sm:`/`md:`/`lg:`가 붙음 (값이 같은 구간의 접두사 중복 0건)
-15. `webResponsive-*` 토큰에 bp 접두사 0건 — `sm:`/`md:`/`lg:`/`xs:` + `webResponsive-` grep 결과 0
-16. 이벤트 핸들러가 빈 함수 수준 — 변경 파일에 비즈니스 로직·API 호출(`axiosInstance`/`fetch`/`useQuery`/`useMutation`) 0건
-17. 임의 hex·px 하드코딩 0건 — 색·타이포·라운드·간격이 DS 시맨틱 토큰 유틸(`bg-primary-normal`·`text-body1-normal-bold`·`rounded-largeButton`·`webResponsive-*` 등)로 표현됨
-18. 이번 단계에서 다운로드한 이미지 파일이 전부 **1MB 이하** (`ls -l`/`find -size`로 확인)
-
-### 런타임 (스모크 결과로만 판정)
-
-> checker는 브라우저를 직접 띄울 수 없다. 아래 항목은 프롬프트로 전달된 **스모크(smoke) 결과**로만 판정한다. **스모크 결과가 없거나 `ran:false`면 확인 불가 → FAIL**이다. 스모크 없이 PASS를 주지 않는다.
-
-19. 대상 페이지 렌더 성공 — `render:true` (에러 화면·빈 화면 아님)
-20. 콘솔 error 0건 — `consoleErrors` 빈 배열 (warning은 무시)
-21. 네트워크 4xx/5xx 실패 0건 — `networkFailures` 빈 배열
-
-### 테스트
-
-22. 테스트 회귀 0건 — `pnpm test` 종료 코드 0. 기존 테스트가 깨지지 않았는지만 판정한다. (테스트 **신규 작성**은 이 단계의 DoD가 아니다 — 필요하면 test-writer 에이전트로 별도 진행)
+## 입력
 
 $ARGUMENTS
