@@ -1,12 +1,8 @@
----
-name: planning-docs
-description: Look up what the planning documents say about a screen or feature (screen definition with components, copy and states; feature spec; requirements; user flows) through the AX Portal MCP, returning only the sections asked for. Finds the project and the screen from a Figma URL, a legacy screen code (BP00203), a planning ID (SCR-/FUNC-/REQ-/FLW-) or a screen name. Use when the user asks what the planning docs say ("이 화면 기획 뭐야", "화면정의서 문구 확인", "기능명세 찾아줘", "SCR-ADM-PNT-003 봐줘"), or when create-pr or verify-screen needs planning IDs, copy or states.
-allowed-tools: mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Grep, Glob
----
+# Planning documents lookup
 
 The planning documents live in the planners' git repository (planning-kit). AX Portal syncs them and serves them through its MCP with the user's own permissions. The harness keeps no copy. Read only the sections you need: a project's screen definition and feature spec run far past what `get_document` returns (the first 60,000 characters, `truncated: true`), so the part you want is usually cut off. Report to the user in Korean.
 
-This skill only reads. When the planning documents and Figma (the design or its description) disagree, do not pick one: which of them is the source of truth for behavior is not decided. Quote both and report the difference as an item for 기획 to confirm.
+This lookup only reads. Figma is the latest. For behavior the Figma description (`[동작]`, `[필수 입력]`, `[수정 시 다른 점]`) is the source of truth: the feature spec is an early document it replaced, so never take behavior from the feature spec. When the screen definition and Figma disagree, do not pick one: quote both and report the difference as an item for 기획 to confirm.
 
 If the `mcp__ax-portal__*` tools are not available, stop and tell the user to connect AX Portal (포털의 'AI 연결' 메뉴에서 개인 접근 토큰을 만들고 Claude Code 연결 방법을 따른다). Do not read planning documents from anywhere else (Notion, exported HTML, local copies); they can be stale.
 
@@ -44,7 +40,7 @@ Each evidence `text` is one section headed by its path, such as `[화면 상세 
 | Components, copy, states | `04-screens/screen-spec.md` | `화면 구성` · `문구` · `상태 정의` |
 | Shared parts (password rule, empty table) | `04-screens/common-spec.md` | the part's name |
 | Features of a screen | `05-features/feature-spec.md` | query `기능 상세 관련 화면 <screen ID> 근거 REQ 담당` with `limit: 8`; keep the `FUNC-…` sections and `기능 목록` rows whose `관련 화면` lists the screen |
-| Behavior and server rules | `05-features/feature-spec.md` | `기능 상세 › FUNC-…` |
+| Feature details (an early document: for IDs and background, not behavior) | `05-features/feature-spec.md` | `기능 상세 › FUNC-…` |
 | Acceptance criteria | `02-requirements/requirements.md` | `요구사항 상세 › REQ-…` |
 | Navigation | `03-ia/user-flow.md` | `Flow 상세 › FLW-…` |
 

@@ -1,7 +1,7 @@
 ---
 name: create-pr
 description: Create a GitHub pull request for the current branch. Follows the project's PR template and rules when present (.github/pull_request_template.md, github_rules.md, CLAUDE.md), fills gaps with conventions, and layers a structured "additional info" block on top of the template with what the reviewer needs to read (Figma nodes, out-of-scope TODOs, verification, changes to shared files) plus a separate checklist of items needing confirmation. Use when the user asks to open a PR ("PR 올려줘", "PR 만들어줘").
-allowed-tools: Bash(bash *preflight.sh:*), Bash(bash *create-pr.sh:*), Bash(git *:*), Bash(gh pr comment:*), Read, Write, Grep, Glob
+allowed-tools: Bash(bash *preflight.sh:*), Bash(bash *create-pr.sh:*), Bash(git *:*), Bash(gh pr comment:*), mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Write, Grep, Glob
 ---
 
 Open a PR only when the user has asked for one. Do not merge, do not use force push, and do not create or edit rule documents. Report to the user in Korean.
@@ -50,7 +50,7 @@ Items you found yourself are suggestions until the user confirms them in the dra
 Write it in Korean as a nested list under the template's "추가 사항 및 정보" section. Use these blocks in this order and omit empty ones:
 
 1. **Figma**: node IDs per screen/state, plus a one-line note when the design has limits (e.g. only one desktop size, so mobile follows the existing list pattern).
-2. **기획**: per screen, the screen ID (`SCR-…`) and the feature (`FUNC-…`) and requirement (`REQ-…`) IDs it implements, looked up with the `planning-docs` skill from the Figma nodes or screen codes. Omit the block when the project has no planning documents in AX Portal or AX Portal is not connected. Never guess an ID.
+2. **기획**: per screen, the screen ID (`SCR-…`) and the feature (`FUNC-…`) and requirement (`REQ-…`) IDs it implements, looked up as `.claude/skills/build-screen/references/planning-docs.md` says, from the Figma nodes or screen codes. Omit the block when that file is missing, the project has no planning documents in AX Portal, or AX Portal is not connected. Never guess an ID.
 3. **범위 밖 (TODO)**: what is intentionally not done in this PR (APIs not wired, handlers left empty, mock keys to replace), each with the follow-up condition.
 4. **검증**: what was run and its result (type check, lint, per-commit pass, code review findings and how they were handled), and what was skipped (e.g. runtime check).
 5. **참고 (범위 밖 기존 이슈)**: pre-existing problems noticed but not fixed here.

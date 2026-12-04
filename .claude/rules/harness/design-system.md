@@ -11,7 +11,7 @@ These are shared harness rules. If a rule outside `.claude/rules/harness/` or th
 
 - Check `package.json` dependencies (and `node_modules`): `@itandsy/design-system` present → **new** (active). Only `@itandsy/react-common` → **old**. Both → new.
 - Import from the active library only. Never mix the two libraries' `styles.css` / Tailwind preset.
-- The active library's real exports decide what exists: `ds-usage` checks them against `node_modules`.
+- The active library's real exports decide what exists: the DS lookup checks them against `node_modules`.
 - Never build a component the library already has. If the new library lacks one (known: `Outline`, `Opacity`) or its props are missing/buggy: if the old library is also installed, import only that component from it and tell the user; otherwise do not build it, report and ask.
 - Old library differences: responsive tokens use the typo prefix `webRsponsive-*`, and `dark:` exists (`darkMode: ["class"]`).
 
@@ -27,5 +27,5 @@ These are shared harness rules. If a rule outside `.claude/rules/harness/` or th
 
 ## Component usage
 
-- The harness keeps no component APIs or Figma-to-code tables. Before using a component, look it up with the `ds-usage` skill (Storybook component manifest, or the installed package types when the manifest is unavailable). Figma component names work as input.
-- Use a component only as its props and stories document. If the design needs something they do not cover, do not work around the component; report the gap to the user (see `ds-usage`). It is fixed in the design system docs, not with a harness rule.
+- The harness keeps no component APIs or Figma-to-code tables. Before using a component, look it up as `.claude/skills/build-screen/references/ds-usage.md` says (Storybook component manifest, or the installed package types when the manifest is unavailable). Figma component names work as input.
+- Use a component only as its props and stories document. If the design needs something they do not cover, do not work around the component; report the gap to the user (see the same file). It is fixed in the design system docs, not with a harness rule.

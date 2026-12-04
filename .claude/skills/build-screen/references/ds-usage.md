@@ -1,18 +1,14 @@
----
-name: ds-usage
-description: Look up how to use a @itandsy/design-system component (import, props, defaults, documented usage) from the design system Storybook component manifest, falling back to the installed package types. Use before writing or changing UI that uses a design system component, when mapping a Figma component (Input/Combo Box, Button/Icon/Normal) to code, or when unsure of a component's props ("이 컴포넌트 props 뭐야", "디자인 시스템에 이거 있어?", "피그마 컴포넌트 코드로 뭐야").
-allowed-tools: Bash(bash *ds-usage.sh:*), Read, Grep, Glob
----
+# Design system component lookup
 
-The design system's own docs are the source of truth for component usage. The harness keeps no copy of component APIs or Figma-to-code tables, because a copy goes stale whenever the design system changes. `${CLAUDE_SKILL_DIR}/scripts/ds-usage.sh` prints only the components you ask for. Never fetch the manifest or the Storybook site yourself, and never read the script's cache: the manifest is over 1MB. Report to the user in Korean.
+The design system's own docs are the source of truth for component usage. The harness keeps no copy of component APIs or Figma-to-code tables, because a copy goes stale whenever the design system changes. `scripts/ds-usage.sh` in the `build-screen` skill folder prints only the components you ask for. Never fetch the manifest or the Storybook site yourself, and never read the script's cache: the manifest is over 1MB. Report to the user in Korean.
 
 ## Look up
 
-Run from inside the project so the script can find the installed package.
+Run from the project root so the script can find the installed package.
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/ds-usage.sh" show "Input/Combo Box" Button
-bash "${CLAUDE_SKILL_DIR}/scripts/ds-usage.sh" search table
+bash .claude/skills/build-screen/scripts/ds-usage.sh show "Input/Combo Box" Button
+bash .claude/skills/build-screen/scripts/ds-usage.sh search table
 ```
 
 - `show` takes code names or Figma component names. For each component it prints the import, description, every prop (`?` = optional, `= value` = default) and the story names with descriptions.
