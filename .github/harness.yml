@@ -1,2 +1,22 @@
 # 하네스 동기화 opt-in 파일. 설계: itsydesign01/harness docs/harness-sync.md 2.1
-profile: default
+# 받을 항목만 true. 적지 않은 항목은 false로 보고, false 항목의 경로는 다음 동기화에서 지운다(settings 제외).
+items:
+  skills/connect-api: true
+  skills/create-issue: true
+  skills/create-pr: true
+  skills/ds-usage: true
+  skills/git-commit: true
+  skills/orca-orchestration: true
+  skills/planning-docs: true
+  skills/verify-screen: true
+  rules/architecture: true
+  rules/code-docs: true
+  rules/data-fetching: true
+  rules/design-system: true
+  rules/testing: true
+  hooks/dispatcher: true
+  hooks/eslint: true
+  hooks/prettier: true
+  hooks/ts-check: true
+  hooks/vitest: true
+  settings: true
