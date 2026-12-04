@@ -1,4 +1,9 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeGitInstructions": false,
   "permissions": {
     "allow": [
       "Bash(pnpm lint)",
@@ -22,13 +27,6 @@
       "Bash(git ls-files:*)",
       "Bash(wc:*)",
       "Bash(shasum:*)",
-      "mcp__playwright__browser_navigate",
-      "mcp__playwright__browser_resize",
-      "mcp__playwright__browser_snapshot",
-      "mcp__playwright__browser_take_screenshot",
-      "mcp__playwright__browser_console_messages",
-      "mcp__playwright__browser_network_requests",
-      "mcp__playwright__browser_close",
       "mcp__figma-dev-mode__get_design_context",
       "mcp__figma-dev-mode__get_screenshot",
       "mcp__figma-dev-mode__get_metadata",
@@ -45,8 +43,12 @@
       "Bash(yarn:*)",
       "Bash(npx:*)",
       "Bash(pnpx:*)"
+    ],
+    "ask": [
+      "Bash(pnpm add:*)"
     ]
   },
+  "language": "korean",
   "hooks": {
     "PostToolUse": [
       {
@@ -54,20 +56,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/quality-check.js",
-            "status_message": "프로젝트 규칙 검사 중...",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node .claude/hooks/stop-gate.js",
-            "timeout": 300
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/dispatcher/postToolUse.sh",
+            "timeout": 180
           }
         ]
       }
