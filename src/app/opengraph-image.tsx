@@ -29,7 +29,7 @@ const Image = () => {
       }}
     >
       <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2 }}>{APP_NAME}</div>
-      <div style={{ fontSize: 32, color: "#00aeff" }}>Next.js 16 Boilerplate</div>
+      <div style={{ fontSize: 32, color: "#ff5e00" }}>Next.js 16 Boilerplate</div>
     </div>,
     size
   );

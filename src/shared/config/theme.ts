@@ -12,11 +12,15 @@ export const THEME_STORAGE_KEY = "next16-boilerplate-theme";
  *
  * ThemeProvider가 CSS 변수로 차분 주입한다. 확장 가능한 그룹은 colors·background·component·gradient뿐이며,
  * 타이포그래피는 런타임 토큰 경로가 없다 — `@itandsy/design-system/theme.css`의 `--text-*` @theme 토큰으로 공급된다.
+ *
+ * 값은 Figma(A.고객-빌드인 v1.0.0) 변수 `Primary/Normal`·`Primary/Strong`(둘 다 #ff5e00)을 따른다.
+ * Figma에 `Primary/Heavy` 정의가 없어 같은 값으로 맞췄다 — DS 컴포넌트는 heavy를 참조하지 않으며,
+ * 오버라이드를 빼면 DS 기본 바이올렛(#3A16C9)이 남는다.
  */
 export const customThemeTokens = {
   colors: {
-    "primary-normal": "#00aeff",
-    "primary-strong": "#009ce7",
-    "primary-heavy": "#008dcf",
+    "primary-normal": "#ff5e00",
+    "primary-strong": "#ff5e00",
+    "primary-heavy": "#ff5e00",
   },
 };

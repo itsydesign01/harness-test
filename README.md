@@ -390,15 +390,15 @@ import { useLoginMutation } from "@/features/auth";
 
 DS는 primary를 바이올렛으로 리브랜딩했습니다. 이 보일러플레이트는
 [src/shared/config/theme.ts](src/shared/config/theme.ts)의 `customThemeTokens`로 **DS 컴포넌트**의
-primary를 파랑(`#00aeff`)으로 런타임 오버라이드합니다(CSS 변수 주입 → 리렌더 없음).
+primary를 주황(`#ff5e00`, Figma `Primary/Normal`)으로 런타임 오버라이드합니다(CSS 변수 주입 → 리렌더 없음).
 
 ```typescript
 // DS 토큰 키(flat)로 지정 — CustomTokens.colors
 export const customThemeTokens = {
   colors: {
-    "primary-normal": "#00aeff",
-    "primary-strong": "#009ce7",
-    "primary-heavy": "#008dcf",
+    "primary-normal": "#ff5e00",
+    "primary-strong": "#ff5e00",
+    "primary-heavy": "#ff5e00",
   },
 };
 ```
@@ -408,7 +408,7 @@ export const customThemeTokens = {
 이 유틸리티는 `var(--color-primary-normal)`을 참조하는 형태로 생성되고,
 [layout.tsx](src/app/layout.tsx)가 위 브랜드 토큰을 SSR 시점에 `<html style={...}>` 인라인 CSS 변수로
 주입합니다(FOUC 방지). 인라인 스타일이 `:root`보다 우선하고 커스텀 프로퍼티는 상속되므로,
-**유틸리티도 별도 설정 없이 파랑으로 해석됩니다** — 로컬 `@theme` 재정의는 필요하지 않습니다.
+**유틸리티도 별도 설정 없이 주황으로 해석됩니다** — 로컬 `@theme` 재정의는 필요하지 않습니다.
 
 ## 스크립트
 

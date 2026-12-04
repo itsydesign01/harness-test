@@ -173,7 +173,7 @@ export default RootLayout;
 | 항목                               | 이유                                                                                                                                                                          |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `isServer` 분기 + 브라우저 싱글턴  | 서버는 요청마다 새 QueryClient(캐시 격리), 브라우저는 1회만 생성                                                                                                              |
-| `ThemeProvider` + `customTokens`   | DS 테마 상태 관리 + 브랜드 primary(#00aeff) 런타임 적용                                                                                                                       |
+| `ThemeProvider` + `customTokens`   | DS 테마 상태 관리 + 브랜드 primary(#ff5e00) 런타임 적용                                                                                                                       |
 | `<ThemeScript />` (head)           | hydration 전에 저장된 테마를 `data-theme`으로 주입 — FOUC 방지                                                                                                                |
 | `storageKey={THEME_STORAGE_KEY}`   | `ThemeScript`·`ThemeProvider`가 **같은 키**를 봐야 함 — DS 기본 키는 같은 오리진의 다른 itandsy 앱과 모드를 공유하므로 프로젝트 고유 값 사용 (`src/shared/config/theme.ts`)   |
 | `useAuthStore.persist.rehydrate()` | auth 스토어는 `skipHydration`이라 마운트 후 수동 복원 — SSR HTML과 첫 클라이언트 렌더 불일치 방지 ([Zustand 스토어 규칙](../08-state-management/Zustand-스토어-규칙.md) 참고) |

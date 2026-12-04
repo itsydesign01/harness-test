@@ -34,7 +34,7 @@ DS 입력 컴포넌트는 대부분 오류 문구를 직접 렌더한다. 여기
 
 - **`dark:` 클래스 금지** — 이 프로젝트는 다크모드 미사용이며, 테마 전환은 `dark:`가 아니라 `data-theme` CSS 변수로 한다.
 - 여러 클래스는 **`cn()`** 으로 병합한다.
-- 브랜드 primary는 파랑(`#00aeff`, DS 기본값은 바이올렛) — [theme.ts](src/shared/config/theme.ts)의 `customThemeTokens`를 두 경로로 공급한다: ① `ThemeProvider`가 하이드레이션 후 DS 컴포넌트에 적용, ② [layout.tsx](src/app/layout.tsx)가 같은 값을 SSR 시점에 `<html style>` 인라인 CSS 변수로 주입(FOUC 방지). DS `theme.css`가 `@theme inline`이 아니라 일반 `@theme`이라 `bg-primary-normal` 유틸은 `var(--color-primary-normal)`을 참조하고, 인라인 스타일이 `:root`를 이기므로 **유틸리티까지 파랑으로 해석된다** — 로컬 `@theme` 재정의는 불필요하다.
+- 브랜드 primary는 주황(`#ff5e00`, Figma `Primary/Normal` — DS 기본값은 바이올렛) — [theme.ts](src/shared/config/theme.ts)의 `customThemeTokens`를 두 경로로 공급한다: ① `ThemeProvider`가 하이드레이션 후 DS 컴포넌트에 적용, ② [layout.tsx](src/app/layout.tsx)가 같은 값을 SSR 시점에 `<html style>` 인라인 CSS 변수로 주입(FOUC 방지). DS `theme.css`가 `@theme inline`이 아니라 일반 `@theme`이라 `bg-primary-normal` 유틸은 `var(--color-primary-normal)`을 참조하고, 인라인 스타일이 `:root`를 이기므로 **유틸리티까지 주황으로 해석된다** — 로컬 `@theme` 재정의는 불필요하다.
 
 - 상세: [Tailwind CSS 가이드](docs/06-code-style/Tailwind-CSS-가이드.md) · [디자인 시스템 가이드](docs/09-libraries/optional/itandsy-design-system.md)
 
