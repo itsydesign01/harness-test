@@ -42,8 +42,16 @@ export const ROUTES = {
 
   /** 메인 페이지 경로 */
   MAIN: {
-    /** 홈 */
+    /** 홈 (관리자 메인 — CE00101) */
     HOME: "/",
+  },
+
+  /** 직원 관리 경로 */
+  EMPLOYEES: {
+    /** 본사 직원 목록 (CF00101) */
+    HEADQUARTERS: "/employees/headquarters",
+    /** 협력사 직원 목록 (CF00201) */
+    PARTNERS: "/employees/partners",
   },
 
   // ─── 아래는 프로젝트에 맞게 확장하세요 ───
