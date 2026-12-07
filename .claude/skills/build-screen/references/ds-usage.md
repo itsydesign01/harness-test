@@ -22,7 +22,7 @@ The script says `Manifest unavailable` and prints the props types of the install
 
 ## Usage the docs do not cover
 
-Use a component only the way its props and stories document. If the design needs something the docs do not show (content the props do not take, a variant that does not exist, a behavior with no prop):
+Use a component only the way its props and stories document. First check that the design places this component at all: when the design builds that part from smaller components (its own fields, buttons and text), use those instead. That is not a workaround, and there is no gap. If the design places the component and needs something the docs do not show (content the props do not take, a variant that does not exist, a behavior with no prop):
 
 1. Do not work around it: no JSX stuffed into a string prop, no wrapping or restyling to bypass the component's own handling.
 2. Tell the user what is missing, quoting the component, the prop and the design node. It is a gap in the design system docs or the component, to be fixed in the design system repo.

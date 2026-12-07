@@ -6,7 +6,7 @@ argument-hint: "[route] [figma-url]"
 allowed-tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_close, Bash(pnpm dev), Bash(rm -rf .playwright-mcp), mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Grep, Glob
 ---
 
-Screen checks are slow and costly, so they run only when the user asks with `/verify-screen`. Code checks (lint, types, tests) belong to the hooks and CI, not here. Report to the user in Korean.
+`build-screen` checks the layout of a screen it builds. This fuller check (design comparison, copy, states, behavior, API) is slow and costly, so it runs only when the user asks with `/verify-screen`. Code checks (lint, types, tests) belong to the hooks and CI, not here. Report to the user in Korean.
 
 Arguments: $ARGUMENTS
 
