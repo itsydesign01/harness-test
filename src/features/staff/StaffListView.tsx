@@ -15,7 +15,6 @@ import {
   SubTitleBar,
   TitleBar,
   type TitlesProps,
-  useMediaQuery,
 } from "@itandsy/design-system";
 
 import { TEMP_CUSTOMER_NAME } from "@/shared/constants/app.constant";
@@ -46,6 +45,16 @@ const LIST_MENU = [
 
 /** 개수 선택 — Figma에 보이는 '10개 씩'만 둔다 (나머지 옵션 미정) */
 const COUNT_ITEMS = [{ id: "10", title: "10개 씩" }];
+
+/** 필터 공통 props — 상태 선택은 디자인에 없어 끈다 */
+const FILTER_PROPS = {
+  state: false,
+  countItems: COUNT_ITEMS,
+  onSearchChange: (value: string) => console.info("검색어:", value),
+  onSearchEnter: () => console.info("검색 실행"),
+  onCountChange: (value: string) => console.info("개수 선택:", value),
+  onConditionDetailClick: () => console.info("조건 상세 클릭"),
+};
 
 /** 테이블 열 폭 — Figma 1504px 기준 */
 const COLUMN_WIDTHS = ["20%", "20%", "20%", "25%", "15%"] as const;
@@ -146,8 +155,6 @@ const StaffListView = ({ listType }: StaffListViewProps) => {
   // ============================================
   // 4. Hooks
   // ============================================
-  const { isXs } = useMediaQuery();
-
   const config = LIST_CONFIG[listType];
   const currentPath = listType === "headOffice" ? ROUTES.STAFF.HEAD_OFFICE : ROUTES.STAFF.PARTNER;
 
@@ -176,16 +183,12 @@ const StaffListView = ({ listType }: StaffListViewProps) => {
     <div className="flex flex-col gap-6">
       <TitleBar titlesProps={titles} actions={false} />
 
-      <div className="flex justify-end">
-        <SubTitleBar.Filter
-          size={isXs ? "xsmall" : "large"}
-          state={false}
-          countItems={COUNT_ITEMS}
-          onSearchChange={(value) => console.info("검색어:", value)}
-          onSearchEnter={() => console.info("검색 실행")}
-          onCountChange={(value) => console.info("개수 선택:", value)}
-          onConditionDetailClick={() => console.info("조건 상세 클릭")}
-        />
+      {/* DS Filter 크기는 prop이라 CSS 분기로 두 벌을 번갈아 보인다 (useMediaQuery 금지 규칙) */}
+      <div className="flex justify-end sm:hidden">
+        <SubTitleBar.Filter size="xsmall" {...FILTER_PROPS} />
+      </div>
+      <div className="hidden justify-end sm:flex">
+        <SubTitleBar.Filter size="large" {...FILTER_PROPS} />
       </div>
 
       {/* sm(600px) 이상: 테이블 */}
