@@ -1,7 +1,9 @@
 "use client";
 
 /**
- * 로그인 폼 예제 (react-hook-form + zod + 쿠키 기반 인증)
+ * 고객관리자 로그인 폼 (CD00101 우측 영역 — react-hook-form + zod + 쿠키 기반 인증)
+ *
+ * '문의하기'를 누르면 가입 문의 다이얼로그(CD00102)를 연다.
  *
  * useSearchParams를 사용하므로 페이지에서 <Suspense>로 감싸 렌더해야 한다.
  * 프로젝트에 맞게 로그인 방식(소셜/이메일)을 수정하세요.
@@ -11,10 +13,11 @@
  * FieldErrorText(shared/ui)는 DS 폼 컴포넌트가 아닌 입력에만 쓴다.
  */
 
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SolidPrimary, TextField } from "@itandsy/design-system";
+import { Button, TextField } from "@itandsy/design-system";
 import { Controller, useForm } from "react-hook-form";
 
 import { AUTH_COOKIE_KEYS, AUTH_REDIRECT_PARAM } from "@/shared/constants/auth.constant";
@@ -22,6 +25,8 @@ import { ROUTES } from "@/shared/constants/routes.constant";
 import { type LoginFormValues, loginSchema } from "@/shared/schemas";
 import { useAuthStore } from "@/shared/stores/auth.store";
 import { setCookie } from "@/shared/utils/cookie.util";
+
+import SignupInquiryDialog from "./SignupInquiryDialog";
 
 /** 오픈 리다이렉트 방지 — "/"로 시작하는 내부 경로만 허용 ("//"·"/\"는 외부 도메인으로 해석될 수 있음) */
 const getSafeRedirect = (value: string | null): string => {
@@ -34,6 +39,7 @@ const getSafeRedirect = (value: string | null): string => {
 const LoginForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isInquiryOpen, setIsInquiryOpen] = useState(false);
 
   const {
     control,
@@ -69,11 +75,14 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <h1 className="mb-8 text-center text-heading1-bold text-label-normal">로그인</h1>
+    <div className="flex w-full max-w-[496px] flex-col gap-5 px-webResponsive-margin pt-webResponsive-gutter-medium pb-webResponsive-bottom">
+      <div className="flex items-center gap-2">
+        <h1 className="shrink-0 text-subtitle1-bold text-label-normal">빌드인 관리자 페이지</h1>
+        <span aria-hidden className="h-px min-w-0 flex-1 bg-primary-normal" />
+      </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5">
           <Controller
             control={control}
             name="email"
@@ -81,14 +90,14 @@ const LoginForm = () => {
               <TextField
                 ref={ref}
                 id="login-email"
-                label="이메일"
-                placeholder="email@example.com"
-                autoComplete="email"
+                label="아이디"
+                placeholder="아이디를 입력해주세요"
+                autoComplete="username"
+                inputRadius="rounded-admin"
                 value={value}
                 onChange={handleChange}
                 negative={errors.email?.message}
                 inputProps={{
-                  type: "email",
                   name,
                   onBlur: handleBlur,
                 }}
@@ -104,8 +113,9 @@ const LoginForm = () => {
                 ref={ref}
                 id="login-password"
                 label="비밀번호"
-                placeholder="8자 이상"
+                placeholder="비밀번호를 입력해주세요"
                 autoComplete="current-password"
+                inputRadius="rounded-admin"
                 rightIconButton2
                 value={value}
                 onChange={handleChange}
@@ -117,12 +127,28 @@ const LoginForm = () => {
               />
             )}
           />
+        </div>
 
-          <SolidPrimary type="submit" size="large" fullWidth disable={isSubmitting} className="mt-2">
-            {isSubmitting ? "로그인 중..." : "로그인"}
-          </SolidPrimary>
-        </form>
+        <Button type="submit" size="large" fullWidth disable={isSubmitting} className="rounded-admin">
+          관리자 로그인
+        </Button>
+      </form>
+
+      <div className="flex flex-wrap items-center gap-x-2">
+        <p className="text-label1-normal-medium text-label-alternative">계정이 없으신가요? 가입 문의를 남겨주세요.</p>
+        <Button
+          type="button"
+          variant="text"
+          intent="assistive"
+          size="small"
+          className="underline"
+          onClick={() => setIsInquiryOpen(true)}
+        >
+          문의하기
+        </Button>
       </div>
+
+      <SignupInquiryDialog open={isInquiryOpen} onOpenChange={setIsInquiryOpen} />
     </div>
   );
 };
