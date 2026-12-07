@@ -135,12 +135,15 @@ const StaffDetailView = ({ staffId }: StaffDetailViewProps) => {
   // 4. Hooks
   // ============================================
   const [dialogType, setDialogType] = useState<DialogType | null>(null);
+  const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
 
   // ============================================
   // 5. 핸들러 함수
   // ============================================
   const handleStatusSelect = (item: ListItem) => {
     console.info("상태 선택:", staffId, item.id);
+    // 1. 드롭다운을 닫고 2. 선택한 상태의 확인 다이얼로그를 연다
+    setIsStatusMenuOpen(false);
     setDialogType(item.id as DialogType);
   };
 
@@ -160,7 +163,7 @@ const StaffDetailView = ({ staffId }: StaffDetailViewProps) => {
 
       <div className="flex flex-col gap-webResponsive-gutter-horizontal md:flex-row md:items-start">
         <DetailCard className="shrink-0">
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-5 px-webResponsive-content-horizon-margin py-webResponsive-content-vertical-margin">
             <div className="flex items-start justify-between gap-2">
               <AdminTableCardRow
                 fullWidth
@@ -168,7 +171,7 @@ const StaffDetailView = ({ staffId }: StaffDetailViewProps) => {
                 content
                 contentElement={{ src: <StatusText status={SAMPLE_STAFF.status} text={SAMPLE_STAFF.statusText} /> }}
               />
-              <DropdownMenu.Root>
+              <DropdownMenu.Root open={isStatusMenuOpen} onOpenChange={setIsStatusMenuOpen}>
                 <DropdownMenu.Trigger asChild>
                   <IconButton aria-label="상태 변경" size="medium">
                     <MoreHorizontalIcon aria-hidden />

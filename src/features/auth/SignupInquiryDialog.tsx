@@ -87,7 +87,7 @@ const SignupInquiryDialog = ({ open, onOpenChange }: SignupInquiryDialogProps) =
       mainButtonDisable
       onActionClick={handleActionClick}
       content={
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 px-webResponsive-content-horizon-margin pb-1">
           {TEXT_FIELDS.map((field) => (
             <TextField
               key={field.key}
