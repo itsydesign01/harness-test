@@ -1,18 +1,18 @@
 ---
 name: build-screen
-description: Build a screen from its Figma design with @itandsy/design-system components - first the UI (layout, styling, responsive), then the behavior the Figma description specifies ([동작], [필수 입력], [수정 시 다른 점] - validation, conditional display, navigation, edit mode), leaving API calls as TODOs for connect-api. Takes copy and states from the screen definition in AX Portal and asks instead of guessing. Also answers two lookups on their own - how to use a design system component (import, props, defaults) or which one a Figma component is, and what the planning documents say about a screen or feature. Use when the user asks to build a screen or only its UI from Figma, or to implement the behavior in a Figma description ("이 피그마 화면 만들어줘", "디자인 보고 UI만 만들어줘", "디스크립션 동작 구현해줘"), asks about a design system component ("이 컴포넌트 props 뭐야", "디자인 시스템에 이거 있어?", "피그마 컴포넌트 코드로 뭐야"), or asks what the planning docs say ("이 화면 기획 뭐야", "화면정의서 문구 확인", "SCR-ADM-PNT-003 봐줘").
+description: Build a screen from its Figma design with @itandsy/design-system components - first the UI (layout, styling, responsive), checked in a browser at every breakpoint, then the behavior the Figma description specifies ([동작], [필수 입력], [수정 시 다른 점] - validation, conditional display, navigation, edit mode), leaving API calls as TODOs for connect-api. Takes copy and states from the screen definition in AX Portal and asks instead of guessing. Also answers two lookups on their own - how to use a design system component (import, props, defaults) or which one a Figma component is, and what the planning documents say about a screen or feature. Use when the user asks to build a screen or only its UI from Figma, or to implement the behavior in a Figma description ("이 피그마 화면 만들어줘", "디자인 보고 UI만 만들어줘", "디스크립션 동작 구현해줘"), asks about a design system component ("이 컴포넌트 props 뭐야", "디자인 시스템에 이거 있어?", "피그마 컴포넌트 코드로 뭐야"), or asks what the planning docs say ("이 화면 기획 뭐야", "화면정의서 문구 확인", "SCR-ADM-PNT-003 봐줘").
 argument-hint: "[figma-url...] [UI만]"
-allowed-tools: Bash(bash *ds-usage.sh:*), mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Edit, Write, Grep, Glob
+allowed-tools: Bash(bash *ds-usage.sh:*), Bash(pnpm dev), Bash(rm -rf .playwright-mcp), mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_close, mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Edit, Write, Grep, Glob
 ---
 
-Build a screen from its Figma design: the UI first, then the behavior its Figma description specifies. API comes later (the `connect-api` skill), and checking the page in a browser is `/verify-screen`. Write the code by the project's rules (`.claude/rules/**/*.md`, loaded when you edit matching files; a project's own rules win). This skill does not repeat them. Report to the user in Korean.
+Build a screen from its Figma design: the UI first, checked in a browser, then the behavior its Figma description specifies. API comes later (the `connect-api` skill), and checking copy, states, behavior and API in a browser is `/verify-screen`. Write the code by the project's rules (`.claude/rules/**/*.md`, loaded when you edit matching files; a project's own rules win). This skill does not repeat them. Report to the user in Korean.
 
 Arguments: $ARGUMENTS
 
 ## Scope
 
-- UI and behavior by default. When the user asks for the UI only ("UI만"), stop after Step 3 and skip everything about the description.
-- Behavior only (the UI is already built, or the user gives only the description): work on the existing screen code. Skip Step 1 items 1–3 and Step 3.
+- UI and behavior by default. When the user asks for the UI only ("UI만"), stop after Step 4 and skip everything about the description.
+- Behavior only (the UI is already built, or the user gives only the description): work on the existing screen code. Skip Step 1 items 1–4, Step 3 and Step 4.
 - Behavior needs the Figma description: the planners' note with `[동작]`, `[필수 입력]` and `[수정 시 다른 점]`. If it is neither among the URLs nor on the design nodes, ask once for its URL. Without it, build the UI only and say so.
 
 ## Lookups
@@ -33,36 +33,53 @@ Two lookups serve the steps below and also answer questions on their own. For a 
 
 ## Step 1 — Read
 
-1. Read **every** Figma URL given with Figma MCP `get_design_context`. Skip none.
-2. Text that comes back broken (`���`): request that node again or look at its screenshot (`get_screenshot`). Never type text you could not read.
-3. For each viewport the design has, note the values that differ between viewports (font size, padding, gap, height) and the ones that stay the same. Breakpoints and the `webResponsive-*` tokens are in `.claude/rules/**/design-system.md`: the tokens switch by themselves and take no breakpoint prefix, so only the other differing values need `sm:`/`md:`/`lg:`.
-4. Get the screen's `화면 구성`, `문구` and `상태 정의` with [references/planning-docs.md](references/planning-docs.md), from the Figma URL. When the project has no planning documents in AX Portal or AX Portal is not connected, skip this and say so in the report.
-5. Read the Figma description and list every `[동작]`, `[필수 입력]` and `[수정 시 다른 점]` item as a checklist.
-6. Where the screen goes (route, page or slice) comes from the user or the existing code. Never derive a route from a screen ID; ask.
+1. Frames: take the frames the URLs point to. When the user names screens or a menu section instead ("로그인, 메인, 직원 관리"), or a URL points to a whole page or section, list every frame in that range with Figma MCP `get_metadata`: list, detail and edit screens, dialogs and state frames included. Keep the frames taken and the frames left out, each with its reason, for Step 2.
+2. Read **every** frame taken with Figma MCP `get_design_context`. Skip none.
+3. Text that comes back broken (`���`): request that node again or look at its screenshot (`get_screenshot`). Never type text you could not read.
+4. For each viewport the design has, note the values that differ between viewports (font size, padding, gap, height) and the ones that stay the same. Breakpoints and the `webResponsive-*` tokens are in `.claude/rules/**/design-system.md`: the tokens switch by themselves and take no breakpoint prefix, so only the other differing values need `sm:`/`md:`/`lg:`.
+5. Get the screen's `화면 구성`, `문구` and `상태 정의` with [references/planning-docs.md](references/planning-docs.md), from the Figma URL. When the project has no planning documents in AX Portal or AX Portal is not connected, skip this and say so in the report.
+6. Read the Figma description and list every `[동작]`, `[필수 입력]` and `[수정 시 다른 점]` item as a checklist.
+7. Where the screen goes (route, page or slice) comes from the user or the existing code. Never derive a route from a screen ID; ask.
 
 ## Step 2 — Map components, then ask
 
-1. Look up each Figma component with [references/ds-usage.md](references/ds-usage.md) (Figma component names work as input) and use the design system component with the props the design shows.
+1. Map what the design places. The design context shows the component instances in each frame: look each one up with [references/ds-usage.md](references/ds-usage.md) (Figma component names work as input) and use it with the props the design shows. Where the design builds a part from smaller components (fields, buttons, dividers, text), use those same components. Do not swap in a larger design system component, such as a whole form or page template, because its name or look matches: it brings its own copy, layout and states that the design does not use. Composing the components the design places is not building a component the design system has.
 2. Before building one the design system lacks, check `shared/ui` for the project's own component (empty state, field error text, dialog).
 3. Show the user, in Korean:
+   - the frames taken and the frames left out, each with its reason;
    - design system components to use, and components to build with the reason the design system has none;
    - the behavior checklist from Step 1;
-   - questions: values Figma does not show, behavior items that are unclear, `[확인필요]` items in the screen definition, and every difference between Figma and the screen definition (quote both; do not pick one).
+   - questions: values Figma does not show, behavior items that are unclear, `[확인필요]` items in the screen definition, and every difference between Figma and the screen definition (quote both; do not pick one). Give each question lettered choices (A, B, C) with your recommendation marked, so that an answer picks one.
 
-   With questions, build after the user answers them. With none, go on.
+   With questions, build after the user answers them. When an answer does not clearly pick one choice or give the value (a phrase that fits more than one choice), ask again about that item alone, quoting its choices. Never settle it yourself, not even toward your recommendation. With no questions, go on.
 
 ## Step 3 — Build the UI
 
 1. Put all viewports in one component, mobile first: the xs value bare, and a `sm:`/`md:`/`lg:` prefix only where the value changes. Use a custom breakpoint only where the standard ones cannot express the design.
-2. Layout, placement, styling, responsive. Event handlers stay empty in this step (`console.log` only), and there are no API calls.
-3. Build the states the design or the screen definition shows (empty, error). An empty state uses the project's empty-state component.
-4. Field error slots: when the design system input shows its own error message (check its props in the lookup), add no element for it. Only where it shows none, place the project's field error component. Never both on one field.
-5. Copy exactly as Figma and the screen definition give it, as settled in Step 2: characters, line breaks and punctuation.
-6. Images: download Figma image assets with `curl` into `src/assets/images/<domain>/`, and resize any file over 1MB.
-7. Icons Figma gives no SVG for: export a PNG with Figma MCP into `src/assets/images/<domain>/icons/` and add `// TODO: SVG로 교체 필요`. Switch to an SVG import when the user provides the file.
-8. No `dark:` classes, even when the Figma code has them: the semantic tokens follow the theme.
+2. When the design has one width only, the other widths follow the design system components' own responsive behavior, and what you write around them (page shell, grids, fixed widths) must still fit every width. A side menu needs a small-screen form: use the one the design system's menu component documents (lookup). Step 4 checks this.
+3. Layout, placement, styling, responsive. Event handlers stay empty in this step (`console.log` only), and there are no API calls.
+4. Build the states the design or the screen definition shows (empty, error). An empty state uses the project's empty-state component.
+5. Field error slots: when the design system input shows its own error message (check its props in the lookup), add no element for it. Only where it shows none, place the project's field error component. Never both on one field.
+6. Copy exactly as Figma and the screen definition give it, as settled in Step 2: characters, line breaks and punctuation.
+7. Images: download Figma image assets with `curl` into `src/assets/images/<domain>/`, and resize any file over 1MB.
+8. Icons Figma gives no SVG for: export a PNG with Figma MCP into `src/assets/images/<domain>/icons/` and add `// TODO: SVG로 교체 필요`. Switch to an SVG import when the user provides the file.
+9. No `dark:` classes, even when the Figma code has them: the semantic tokens follow the theme.
 
-## Step 4 — Behavior
+## Step 4 — Check the screen
+
+Skip this step for behavior only. It checks the layout only; copy, states, behavior and API are for `/verify-screen`, when the user asks.
+
+1. Dev server: check whether the page answers (`browser_navigate` to `http://localhost:3000<route>`, or the port the user named). If not, ask the user before starting `pnpm dev`. When the route sends you elsewhere (such as a login page), ask the user how to open it; do not change the code to get past it.
+2. Widths: read the breakpoints from the `Breakpoints` line of `.claude/rules/**/design-system.md`. Check 1920, each breakpoint above 0 and the pixel below it, and 360. Skip widths below `sm` when the screen definition marks the page "모바일 X".
+3. At each width, on every screen built (open dialogs with `browser_click`):
+   - no console errors (`browser_console_messages`);
+   - no horizontal overflow: `document.documentElement.scrollWidth - window.innerWidth` is 0 (`browser_evaluate`), apart from scrolling the design draws (such as inside a table);
+   - nothing overlaps, is clipped, or wraps one character per line (`browser_take_screenshot`).
+4. At each width the design has: compare a page screenshot with the Figma screenshot (`get_screenshot`) at the same width, and fix the differences with the values from the design context.
+5. Fix what fails, then recheck the affected widths. Stop and ask when a fix needs a decision (a design that conflicts with the design system, a width neither the design nor the design system covers).
+6. `browser_close`. Delete every screenshot you saved, and the `.playwright-mcp/` folder if it exists. Stop `pnpm dev` if you started it.
+
+## Step 5 — Behavior
 
 Skip this step for the UI only.
 
@@ -77,16 +94,16 @@ Skip this step for the UI only.
 3. Where data comes from or goes to the server, leave an empty function with a TODO naming the operation. Do not connect APIs: `connect-api` replaces these TODOs.
 4. Implement no behavior the description does not specify.
 
-The harness hooks run ESLint, Prettier, the type check and tests on every edit. Fix what they report; there is no separate check step.
+The harness hooks run ESLint, Prettier, the type check and tests on every edit. Fix what they report; there is no separate code check step.
 
-## Step 5 — Report
+## Step 6 — Report
 
-In Korean: files created or changed, design system components used, components built, images downloaded and icons left as PNG with a TODO. With behavior: the checklist with each item done or not, and the API TODOs left. Then the open items: unanswered questions, differences from the screen definition, `[확인필요]` items, and gaps in the design system docs found in the lookup.
+In Korean: files created or changed, design system components used, components built, images downloaded and icons left as PNG with a TODO, and the screen check: one line per width (pass, or what differed and what you changed). With behavior: the checklist with each item done or not, and the API TODOs left. Then the open items: unanswered questions, differences from the screen definition, `[확인필요]` items, and gaps in the design system docs found in the lookup.
 
 End with the next steps:
 
 - UI만 만들었으면 동작 구현: `/build-screen [Figma 디스크립션 URL]`
 - API 연결: `/connect-api` (남긴 API TODO)
-- 화면 검증: `/verify-screen [route] [figma-url]` (동작까지 보려면 인자에 "동작 확인")
+- 문구·상태·동작 검증: `/verify-screen [route] [figma-url]` (동작까지 보려면 인자에 "동작 확인")
 
-Do not connect APIs here, and do not check the page in a browser: `/verify-screen` does that when the user asks.
+Do not connect APIs here.
