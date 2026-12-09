@@ -53,7 +53,7 @@ Write it in Korean as a nested list under the template's "추가 사항 및 정�
 2. **기획**: per screen, the screen ID (`SCR-…`) and the feature (`FUNC-…`) and requirement (`REQ-…`) IDs it implements, looked up as `.claude/skills/build-screen/references/planning-docs.md` says, from the Figma nodes or screen codes. Omit the block when that file is missing, the project has no planning documents in AX Portal, or AX Portal is not connected. Never guess an ID.
 3. **범위 밖 (TODO)**: what is intentionally not done in this PR (APIs not wired, handlers left empty, mock keys to replace), each with the follow-up condition.
 4. **검증**: what was run and its result (type check, lint, per-commit pass, code review findings and how they were handled), and what was skipped (e.g. runtime check).
-5. **참고 (범위 밖 기존 이슈)**: pre-existing problems noticed but not fixed here.
+5. **참고 (범위 밖 기존 이슈)**: pre-existing problems noticed but not fixed here. A problem fixed or worked around without knowing its cause goes here too, marked `미파악`, with what was observed.
 6. **기존 파일 변경**: changes to shared or existing files that other screens/services rely on. State why (e.g. a branch added only for this service) and list each file with its one-line change.
 
 **확인 필요 is not a bullet in this block.** It is its own `##` section placed right after "추가 사항 및 정보", managed as a checklist (see below).
@@ -115,13 +115,13 @@ Never create the PR before the user has seen the draft.
 Run the script with the approved draft:
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/create-pr.sh" "<title>" "<draft_path>" "<base>" ["<label>"]
+bash "${CLAUDE_SKILL_DIR}/scripts/create-pr.sh" "<title>" "<draft_path>" "<base>" ["<label>"] ["<assignee>"] ["<reviewer>"]
 ```
 
 - The script refuses protected head branches and a missing base, skips creation if an open PR already exists (prints `ALREADY_EXISTS=<url>`), pushes the branch without force, creates the PR, and prints `PR_URL=<url>`.
-- A label that does not exist in the repo is dropped, never created. Pass a label only if the rules or the user specify one; apply assignee and draft status the same way (not handled by the script).
+- Label, assignee and reviewer: pass each only if the project's rules or the user specify it (e.g. rules that say the author assigns themself → `@me`; rules that name reviewers). Pass `""` to skip an earlier one. A label is matched to the repo's labels, also when the repo prefixes it with an emoji (`feature` → `✨ feature`); a label with no match is dropped, never created. Draft status is not handled by the script.
 - Delete the draft file after the PR is created.
-- `DRY_RUN=1` prints the resolved head, base, and label without pushing or creating; use it when the user wants a check first.
+- `DRY_RUN=1` prints the resolved head, base, label, assignee and reviewer without pushing or creating; use it when the user wants a check first.
 
 ## Step 7 — Report
 

@@ -607,9 +607,19 @@ function cmdTypes(args) {
 
   const parameters = [...(item.parameters || []), ...(op.parameters || [])].map(deref);
   const out = [`// ${method} ${path}${op.summary ? ` — ${op.summary}` : ""}`, "// Generated from the API spec: field names, optionality and enum values are the spec's."];
+  // An object shape becomes an `interface` (project type rule); unions, arrays, maps and nullable stay `type`.
+  const isPlainObject = (schema) => {
+    const s = deref(schema);
+    if ("const" in s || s.enum || s.oneOf || s.anyOf || s.allOf || s.nullable) return false;
+    const types = Array.isArray(s.type) ? s.type : [s.type ?? (s.properties ? "object" : undefined)];
+    return types.length === 1 && types[0] === "object" && Object.keys(s.properties || {}).length > 0;
+  };
   const emit = (name, doc, schema) => {
     if (!schema) return;
-    out.push("", `/** ${doc} */`, `export type ${name} = ${tsType(schema)};`);
+    const declaration = isPlainObject(schema)
+      ? `export interface ${name} ${tsType(schema)}`
+      : `export type ${name} = ${tsType(schema)};`;
+    out.push("", `/** ${doc} */`, declaration);
   };
 
   emit(`${base}PathParams`, "Path parameters", parameterSchema(parameters, "path"));

@@ -18,7 +18,13 @@ if [[ -x "$NEXT" ]]; then
     (cd "$ROOT" && "$NEXT" typegen >/dev/null 2>&1)
 fi
 
-if OUT=$(cd "$ROOT" && "$TSC" --noEmit --pretty false 2>&1); then
+# 루트 tsconfig가 제외하는 optional/(템플릿 코드)은 자체 tsconfig로 따로 검사한다 (package.json type-check:optional)
+PROJECT_ARGS=()
+case "$FILE" in
+    */optional/*|*\\optional\\*) [[ -f "$ROOT/optional/tsconfig.json" ]] && PROJECT_ARGS=(-p optional/tsconfig.json) ;;
+esac
+
+if OUT=$(cd "$ROOT" && "$TSC" "${PROJECT_ARGS[@]}" --noEmit --pretty false 2>&1); then
     exit 0
 fi
 COUNT=$(echo "$OUT" | grep -c 'error TS')

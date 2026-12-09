@@ -16,7 +16,8 @@ These are shared harness rules. If a rule outside `.claude/rules/harness/` or th
 ## What to test
 
 - **Components**: what the user sees (roles, text, interaction). Do not test class names, internal state or implementation details.
-- **Hooks**: initial value, state changes, reference stability and error cases. Do not test how many times `useState` is called.
+  Query in this order: `getByRole` → `getByLabelText` → `getByText` → `getByTestId` (only when nothing else finds it; that usually means the markup lacks a role or label). Interact with `userEvent` (`const user = userEvent.setup(); await user.click(...)`), not `fireEvent`.
+- **Hooks**: test with `renderHook`, and wrap every call that changes state in `act`. Check the initial value, state changes, reference stability and error cases. Do not test how many times `useState` is called.
 - **Query/Mutation hooks**: the full path from the network boundary, with MSW controlling the responses. Never stub the API function.
 - **Utils**: input to output, boundary values and invalid input. Do not test to hit branch-coverage numbers.
 - **DS components**: do not test them at all (the library owns them).

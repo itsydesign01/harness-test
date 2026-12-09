@@ -24,12 +24,12 @@ Use the project's rules from the listed `rule_source` files; for every item they
 
 ## Step 1 — Branch
 
-If `protected=yes`, do not commit. Propose a branch name following the branch rule (convention `type/english-kebab-description-issuenumber`) and create it with `git switch -c <name>` only after the user confirms.
+If `protected=yes`, do not commit. Propose a branch name following the branch rule (convention `type/english-kebab-description-issuenumber`) and create it with `git switch -c <name>` only after the user confirms. When nothing has been changed yet, branch from the up-to-date base instead (`git fetch origin <base>` then `git switch -c <name> origin/<base>`); with changes already in the working tree, branch from the current HEAD and say so.
 
 ## Step 2 — Split the changes
 
 1. Review the changes with `git diff` and `git diff --staged`.
-2. Never commit `exclude=` files; tell the user about them.
+2. Never commit `exclude=` files; tell the user about them. A `.gitignore` change goes in only when the user asked for it (team-owned file); otherwise ask.
 3. Group the changes into logical units. Test: "Would reverting only this commit make sense?" If one file mixes units, ask the user how to split it; do not partially stage on your own.
 4. If files are already staged, treat them as the user's intended group and ask whether to commit that group first.
 

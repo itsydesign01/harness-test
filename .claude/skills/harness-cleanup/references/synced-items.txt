@@ -5,7 +5,7 @@ skills/create-issue
 skills/create-pr
 skills/git-commit
 skills/harness-cleanup
-skills/orca-orchestration
+skills/report-problem
 skills/verify-screen
 rules/architecture
 rules/code-docs
@@ -13,7 +13,10 @@ rules/data-fetching
 rules/design-system
 rules/testing
 hooks/dispatcher
+hooks/dark-class
 hooks/eslint
+hooks/field-error
+hooks/image-size
 hooks/prettier
 hooks/ts-check
 hooks/vitest

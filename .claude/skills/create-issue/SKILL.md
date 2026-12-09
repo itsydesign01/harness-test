@@ -4,7 +4,7 @@ description: Create GitHub issue(s) before starting work and add them to the rep
 allowed-tools: Bash(bash *preflight.sh:*), Bash(bash *draft.sh:*), Bash(bash *find-duplicates.sh:*), Bash(bash *create-issue.sh:*), Read, Edit, Grep, Glob
 ---
 
-Create issues only for work that is about to start or that the user asked to register. Never close, reopen, or edit existing issues, and never delete anything. Issues are closed manually by people. Report to the user in Korean.
+Create issues only for work that is about to start or that the user asked to register. Never close, reopen, or edit existing issues, and never delete anything. This skill never closes issues (a merged PR closes its issue through `Closes #n`). Report to the user in Korean.
 
 Scripts are in `${CLAUDE_SKILL_DIR}/scripts/`. Run them with `bash`; do not re-derive what they print with separate `gh` calls.
 

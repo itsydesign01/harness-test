@@ -22,7 +22,7 @@ Every exported component, function, hook and type gets a TSDoc block. At minimum
 
 ## Memoization comments
 
-React Compiler is on. If you hand-wrap something in `useMemo`/`useCallback` anyway, leave a TSDoc or inline comment explaining why the compiler is not enough (e.g. an external library's referential-identity contract).
+React Compiler is on. Do not hand-write `useMemo`/`useCallback`/`React.memo`; for a slow list, virtualize instead. If you hand-wrap something anyway, leave a TSDoc or inline comment explaining why the compiler is not enough (e.g. an external library's referential-identity contract). Existing `useCallback`/`useMemo` in `shared/hooks` predate the compiler and their consumers' effects may rely on the stable reference: do not strip them in bulk.
 
 ## Inline comments and section dividers
 
@@ -36,4 +36,7 @@ React Compiler is on. If you hand-wrap something in `useMemo`/`useCallback` anyw
 // ============================================
 ```
 
-- Use this standard section order where it applies: `1. Import`, `2. 상수 (컴포넌트 외부)`, `3. 컴포넌트`, `4. Hooks`, `5. 핸들러 함수`, `6. useEffect`, `7. 렌더링`.
+- File sections, numbered in order, skipping the ones the file lacks: `Import`, `타입`/`상수` (outside the component), `컴포넌트`, `Export`. E.g. `src/app/error.tsx`: `1. Import`, `2. 타입`, `3. 컴포넌트`, `4. Export`.
+- Inside a component: hooks, then handlers, then `useEffect`, then the returned JSX.
+- Comments say why (intent, context, caveats), never repeat what the code says (`// 버튼 클릭`).
+- Handlers you define are `handle*` (`handleLogoutClick`), callback props are `on*` (`onSettingClick`), and both name the specific action, not `handleClick`/`handleClick2`. ESLint does not check this in function components.

@@ -37,6 +37,13 @@ export HOOK_TOOL_NAME HOOK_FILE_PATH HOOK_PROJECT_DIR
 status=0
 for hook in "$MODULES_DIR"/*/postToolUse.sh; do
     [[ -f "$hook" ]] || continue
+    # 깨진 모듈이 조용히 통과하지 않게 구문부터 확인한다
+    if ! SYNTAX=$(bash -n "$hook" 2>&1); then
+        echo "[dispatcher] 훅 모듈 구문 오류로 검사를 건너뜀: $hook" >&2
+        echo "$SYNTAX" | head -n 5 >&2
+        status=2
+        continue
+    fi
     printf '%s' "$INPUT" | bash "$hook"
     [[ $? -eq 2 ]] && status=2
 done

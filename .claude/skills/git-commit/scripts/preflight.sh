@@ -4,6 +4,8 @@
 PROTECTED_BRANCHES="main master dev"
 ORG_OWNER="itandsy"
 SENSITIVE='(^|/)(\.env($|\.)|settings\.local\.json$|.*\.(pem|key|p12|keystore)$|id_(rsa|ed25519)|credentials)'
+# Env templates with no secrets (tracked on purpose, e.g. `!.env.example` in .gitignore) are not sensitive.
+ENV_TEMPLATE='(^|/)\.env\.(example|sample|template)$'
 
 if ! git rev-parse --git-dir >/dev/null 2>&1; then
   echo "error=not a git repository"
@@ -40,7 +42,7 @@ git ls-files --others --exclude-standard | sed 's/^/untracked=/'
 
 # Files that must not be committed
 { git diff --cached --name-only; git diff --name-only; git ls-files --others --exclude-standard; } \
-  | sort -u | grep -E "$SENSITIVE" | sed 's/^/exclude=/'
+  | sort -u | grep -E "$SENSITIVE" | grep -Ev "$ENV_TEMPLATE" | sed 's/^/exclude=/'
 
 # Where to write the message: inside .git/, per worktree, so it is never committed or shared
 echo "msg_path=$(git rev-parse --git-dir)/COMMIT_MSG_DRAFT"
