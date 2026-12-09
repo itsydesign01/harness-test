@@ -3,12 +3,14 @@ name: verify-screen
 description: Verify an implemented page in a real browser with Playwright MCP — render per viewport, compare with the Figma design, and optionally check behavior and API calls. Runs only when the user invokes /verify-screen.
 disable-model-invocation: true
 argument-hint: "[route] [figma-url]"
-allowed-tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_close, Bash(pnpm dev), Bash(rm -rf .playwright-mcp), mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Grep, Glob
+allowed-tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_close, Bash(pnpm dev), Bash(rm -rf .playwright-mcp), Bash(node *report.mjs:*), mcp__ax-portal__list_projects, mcp__ax-portal__search_documents, mcp__ax-portal__search_portal, mcp__ax-portal__get_document, Read, Grep, Glob
 ---
 
 `build-screen` checks the layout of a screen it builds. This fuller check (design comparison, copy, states, behavior, API) is slow and costly, so it runs only when the user asks with `/verify-screen`. Code checks (lint, types, tests) belong to the hooks and CI, not here. Report to the user in Korean.
 
 Arguments: $ARGUMENTS
+
+Whenever the user has to decide something (a route, whether to start the dev server, a fix that needs a decision), ask with the AskUserQuestion tool, never as lettered choices in text. Each call takes 1–4 questions with 2–4 choices each: put your recommendation first and add "(추천)" to its label. Show what the decision needs as text before the call.
 
 ## 1. Prepare
 
@@ -44,4 +46,4 @@ Fix what fails, then recheck from step 2 for the affected viewports. Stop and as
 
 1. `browser_close`. Delete every screenshot you saved, and delete the `.playwright-mcp/` folder if it exists (Playwright MCP logs, snapshots and screenshots).
 2. Stop `pnpm dev` if you started it.
-3. Report one line per viewport (pass / what differed and what you changed), then the open items. The user decides when the screen is done.
+3. Report one line per viewport (pass / what differed and what you changed), then the open items. Record each open item that evidence shows is a design system or harness problem with the `report-problem` script (`--by agent --skill verify-screen`), as `.claude/skills/report-problem/SKILL.md` says, and say which ones you recorded. The user decides when the screen is done.

@@ -9,6 +9,8 @@ set -e
 
 PROTECTED_BRANCHES="main master dev"
 SENSITIVE='(^|/)(\.env($|\.)|settings\.local\.json$|.*\.(pem|key|p12|keystore)$|id_(rsa|ed25519)|credentials)'
+# Env templates with no secrets (tracked on purpose, e.g. `!.env.example` in .gitignore) are not sensitive.
+ENV_TEMPLATE='(^|/)\.env\.(example|sample|template)$'
 
 MSG="${1:?Usage: commit.sh <message-file> <file> [file...]}"
 shift
@@ -24,7 +26,7 @@ for f in "$@"; do
   case "$f" in
     .|./|-A|--all|-u|*'*'*) echo "ERROR: name files explicitly; '$f' is not allowed" >&2; exit 1 ;;
   esac
-  if printf '%s\n' "$f" | grep -Eq "$SENSITIVE"; then
+  if printf '%s\n' "$f" | grep -Eq "$SENSITIVE" && ! printf '%s\n' "$f" | grep -Eq "$ENV_TEMPLATE"; then
     echo "ERROR: '$f' looks sensitive; it must not be committed" >&2; exit 1
   fi
 done

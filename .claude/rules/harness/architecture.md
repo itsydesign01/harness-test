@@ -51,14 +51,33 @@ Create `entities/<x>/` only if all three hold. Otherwise keep it in the page or 
 - A hook for one feature's action flow (form state, filters) goes at the slice root as `use-*.ts`, e.g. `features/auth/use-login-form.ts`.
 - A generic hook with no business logic goes in `shared/hooks/use-*.ts`. A domain-dependent hook never goes in shared (`use-current-user` belongs in `entities/user`).
 - Keep slices flat, with no segment folders such as `hooks/`: `<도메인>.api.ts`, `.query.ts`/`.mutation.ts`, `.type.ts`, `.constant.ts`, `PascalCase.tsx` components, and `index.ts` as the public API.
+- Props types of a slice's components go in that slice's `<도메인>.type.ts`, exported as types from `index.ts`. Not a PascalCase `X.type.ts` (the file-name lint rule wants kebab-case) and not inside the component file (it may only default-export).
 - Exception: Server Actions go in an `actions/` folder with `"use server"`, e.g. `features/sidebar/actions/sidebar.action.ts`.
+- Names: folders and non-component files kebab-case, constants UPPER_SNAKE_CASE. Inside one slice import with `./`; across slices use `@/` and the barrel.
+- A route's `params`/`searchParams` Props type stays in its `page.tsx`/`layout.tsx`. Global declarations (`*.d.ts`) go at the `src/` root.
+- Keep array and object literals out of the component body: move constants to module scope. Do not move code to `shared` before a second user needs it.
+
+## Server and client components
+
+- `page.tsx` and `layout.tsx` stay Server Components (they also export `metadata`). Put `"use client"` only on the leaf components that need state, effects, browser APIs or event handlers, and import those from the page.
+- Never import a Server Component into a Client Component. Pass it as `children` or another prop.
+- The page wraps a component that calls `useSearchParams` in `<Suspense>` (only `next build` reports a missing one).
+- Zustand stores are read with a selector: `useAuthStore((s) => s.isAuthenticated)`. Never destructure the whole store (`const { x } = useAuthStore()`): every state change then re-renders the component. For several values, wrap the selector in `useShallow` (`zustand/react/shallow`).
+
+## Routes and pages
+
+- Paths come from `ROUTES` (`@/shared/constants`), never string literals (`router.push("/products")`, `href="/products"`). Add a new path to `ROUTES` first.
+- A page reachable without login: add its `ROUTES` entry to `PUBLIC_PATHS` in `src/proxy.ts` (OAuth callbacks also to `CALLBACK_PATHS`), or the proxy redirects it to the login page.
+- Every page below the root declares its own `alternates.canonical` in `metadata`; otherwise it inherits the root canonical (home).
 
 ## shared, layouts, app
 
-- `shared/`: `ui` (never reimplement a DS component; UI props types go in `shared/types/common.type.ts`), `lib` (library wiring: axios, server-fetch, query-client), `hooks`, `utils` (`*.util.ts`; no own `cn`, use the DS one), `constants` (`api`/`auth`/`query-keys`/`routes` `.constant.ts`), `schemas` (Zod `*.schema.ts`), `stores` (`*.store.ts`), `types`. There is no global `src/stores/` or `src/types/`.
-- `shared/config/`: brand color overrides go only in `theme.ts` `customThemeTokens`. App constants and settings also go here (e.g. `app.ts` `APP_CONFIG`, re-exported from `index.ts`). `env.ts` holds client env (use `env.<KEY>`). `server-env.ts` is server-only and kept out of the barrel.
+- `shared/`: `ui` (never reimplement a DS component; UI props types go in `shared/types/common.type.ts`), `lib` (library wiring: axios, server-fetch, query-client), `hooks`, `utils` (`*.util.ts`; no own `cn`, use the DS one), `constants` (`api`/`app`/`auth`/`query-keys`/`routes` `.constant.ts`; app identity such as `APP_NAME` lives in `app.constant.ts`), `schemas` (Zod `*.schema.ts`), `stores` (`*.store.ts`), `types`. There is no global `src/stores/` or `src/types/`.
+- `shared/config/`: `theme.ts` (brand color overrides only in `customThemeTokens`), `env.ts` (client env, read as `env.<KEY>`, never `process.env`), `server-env.ts` (server-only, kept out of the barrel) and `index.ts`.
+- A new env variable: update the `env.ts` schema, `.env.example` and the README env table together. Give it a default so an unset value still builds. Secrets never get the `NEXT_PUBLIC_` prefix; `NEXT_PUBLIC_*` values are read as literal `process.env.NEXT_PUBLIC_X` in `env.ts` (no dynamic keys).
 - `layouts/`: reusable app-shell components (Header, Footer, ConditionalLayout). Route protection and redirects go in `proxy` in `src/proxy.ts`, not in a layout.
-- Global providers go in `src/app/providers/Providers.tsx`. The error-monitoring SDK goes in `src/instrumentation.ts`. Pretendard lives in `src/app/fonts/`. Use `src/assets/fonts/` only for extra fonts.
+- Editing `src/proxy.ts`: build redirects from `request.nextUrl.clone()` (`new URL()` drops the basePath), check that a `redirect` query value is an internal path, keep `api` excluded in the matcher, and keep it light (it runs on every request).
+- Global providers go in `src/app/providers/Providers.tsx`: app-wide infrastructure outside, UI context inside. `<Toaster />` and `QueryProvider` are already mounted there once; never mount them again. The error-monitoring SDK goes in `src/instrumentation.ts`. Pretendard lives in `src/app/fonts/`. Use `src/assets/fonts/` only for extra fonts.
 
 ## assets vs public
 

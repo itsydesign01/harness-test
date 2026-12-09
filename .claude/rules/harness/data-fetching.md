@@ -4,6 +4,7 @@ paths:
   - "src/shared/constants/query-keys.constant.ts"
   - "src/app/**/{page,layout}.tsx"
   - "src/app/**/route.ts"
+  - "src/proxy.ts"
 ---
 
 # Data code: API, queries, keys, stores
@@ -34,7 +35,8 @@ These are shared harness rules. If a rule outside `.claude/rules/harness/` or th
 
 - Start every `.query.ts` and `.mutation.ts` file with `"use client"`. Keep all hooks for a domain in that one file.
 - Name hooks `use + 엔티티 + 조건 + Query/Mutation`. Queries: list `usePostsQuery`, single `usePostQuery`, current `useMeQuery`. Mutations: `use + Create|Update|Delete|Save|Send + 엔티티 + Mutation`, e.g. `useSendChatMessageMutation`, `useLoginMutation`.
-- The provider already exists (`QueryProvider` in `shared/lib/query-client.tsx`), so don't add another. Get the client with `getQueryClient()`. Defaults are `staleTime` 5 min, `retry: false`, `refetchOnWindowFocus: false`.
+- The provider already exists (`QueryProvider` in `shared/lib/query-client.tsx`), so don't add another. In hooks and components, get the client with `useQueryClient()`: tests inject their own client through the provider. `getQueryClient()` is only for the provider itself, and never `new QueryClient()` in app code. Defaults are `staleTime` 5 min, `retry: false`, `refetchOnWindowFocus: false`.
+- A query that takes a parameter gets `enabled: !!param`, so it does not run with `undefined`.
 - After a mutation succeeds, invalidate the related queries. In `onError`, give the user feedback with the DS `toast({ label })`.
 
 ## Query keys
@@ -52,14 +54,16 @@ These are shared harness rules. If a rule outside `.claude/rules/harness/` or th
 | Create / update / delete | mutation hook + cache invalidation |
 
 - In RSC and Route Handlers, never call entities/features API functions or query hooks. `axiosInstance` is browser-only, so the call fails with a 500 or 401.
-- Import `serverFetch<T>(path, init)` directly from `@/shared/lib/server-fetch`. It is server-only and left out of the `@/shared/lib` barrel. It sets the base URL, attaches the token from `await cookies()`, and unwraps `ApiResponse`.
+- Import `serverFetch<T>(path, options)` directly from `@/shared/lib/server-fetch`. It is server-only and left out of the `@/shared/lib` barrel. It sets the base URL, attaches the token from `await cookies()`, and unwraps `ApiResponse`. Pass `body` as an object (it serializes it; do not `JSON.stringify`), `withAuth: false` for public APIs, and `T = void` for an empty 2xx.
+- When `generateMetadata` and the page need the same data, wrap the fetch in React `cache()` so it runs once. Fetch independent data with `Promise.all`.
 - `serverFetch` does not refresh on 401. Catch `ServerFetchError` only when you need to branch on `statusCode` (401 → `redirect(ROUTES.AUTH.LOGIN)`, 404 → `notFound()`). Rethrow everything else to `error.tsx`.
 - Never cache user-specific responses: use `{ cache: "no-store" }`. Public, login-independent data may use `{ next: { revalidate: 60 } }`.
 
 ## Zustand stores
 
 - File `[도메인].store.ts`, hook `use[Domain]Store`, actions `동사 + 명사` (`setUser`, `addItem`, `clearCart`). Put stores in `shared/stores/` by default. A store used by only one slice goes at that slice's root.
-- Choosing a tool: server data → TanStack Query. UI state (modal, sidebar) → Zustand. Auth flag and global settings (language) → Zustand + persist. Form input → `useState`. Theme is not managed in Zustand; the DS `ThemeProvider` handles it.
+- Choosing a tool: server data → TanStack Query. UI state (modal, sidebar) → Zustand. Auth flag and global settings (language) → Zustand + persist. Forms → React Hook Form with `zodResolver` (schema in `shared/schemas/*.schema.ts`) and `Controller` for DS inputs; plain `useState` only for a single input that is not a form. Theme is not managed in Zustand; the DS `ThemeProvider` handles it.
+- Middleware nests `devtools(persist(...), { name: "<Domain>Store" })`, devtools outermost.
 - Stores hold only UI-derived state and flags. Never copy server data into a store; the query cache is the source of truth. Tokens live only in cookies, so the auth store keeps just `isAuthenticated`.
 - Never `await` an API call inside a store action. The mutation owns the call and its loading and error state. In its `onSuccess`, call a synchronous store action that flips a flag. Don't add `isSubmitting` to a store.
 - Never call `getState()` or `setState()` in RSC, Server Actions or `src/proxy.ts`. Stores are module singletons shared across requests.

@@ -1,13 +1,17 @@
 #!/bin/bash
 # Creates a PR for the current branch.
-# Usage: create-pr.sh <title> <body-file> <base> [label]
+# Usage: create-pr.sh <title> <body-file> <base> [label] [assignee] [reviewer]
+#   assignee: e.g. @me. reviewer: comma-separated logins or org/team. Pass "" to skip an earlier argument.
 # Set DRY_RUN=1 to print what would run without pushing or creating anything.
 set -e
 
-TITLE="${1:?Usage: create-pr.sh <title> <body-file> <base> [label]}"
-BODY_FILE="${2:?Usage: create-pr.sh <title> <body-file> <base> [label]}"
-BASE="${3:?Usage: create-pr.sh <title> <body-file> <base> [label]}"
+USAGE="Usage: create-pr.sh <title> <body-file> <base> [label] [assignee] [reviewer]"
+TITLE="${1:?$USAGE}"
+BODY_FILE="${2:?$USAGE}"
+BASE="${3:?$USAGE}"
 LABEL="${4:-}"
+ASSIGNEE="${5:-}"
+REVIEWER="${6:-}"
 
 PROTECTED_BRANCHES="main master dev"
 
@@ -50,12 +54,19 @@ if [ -n "$EXISTING" ]; then
   exit 0
 fi
 
-# A label that does not exist in the repo is dropped, never created
+# A label that does not exist in the repo is dropped, never created.
+# Repos often prefix labels with an emoji ("✨ feature"): without an exact match,
+# use the single label whose name ends with " <label>".
 if [ -n "$LABEL" ]; then
   LABELS=$(gh label list --limit 200 --json name -q '.[].name' 2>/dev/null || true)
   if [ -n "$LABELS" ] && ! printf '%s\n' "$LABELS" | grep -Fxq "$LABEL"; then
-    echo "WARNING: label '$LABEL' does not exist in this repository; creating the PR without it" >&2
-    LABEL=""
+    MATCHES=$(printf '%s\n' "$LABELS" | awk -v l=" $LABEL" 'length($0) > length(l) && substr($0, length($0) - length(l) + 1) == l')
+    if [ -n "$MATCHES" ] && [ "$(printf '%s\n' "$MATCHES" | wc -l)" -eq 1 ]; then
+      LABEL="$MATCHES"
+    else
+      echo "WARNING: label '$LABEL' does not exist in this repository; creating the PR without it" >&2
+      LABEL=""
+    fi
   fi
 fi
 
@@ -63,6 +74,8 @@ echo "title=$TITLE"
 echo "head=$CURRENT"
 echo "base=$BASE"
 echo "label=${LABEL:-(none)}"
+echo "assignee=${ASSIGNEE:-(none)}"
+echo "reviewer=${REVIEWER:-(none)}"
 
 if [ "${DRY_RUN:-0}" = "1" ]; then
   echo "DRY_RUN: would push '$CURRENT' and run gh pr create"
@@ -72,13 +85,16 @@ fi
 # Push (never force). Sets upstream on first push.
 git push -u origin "$CURRENT" >&2
 
-ARGS=(pr create --title "$TITLE" --body-file "$BODY_FILE" --base "$BASE" --head "$CURRENT")
+BASE_ARGS=(pr create --title "$TITLE" --body-file "$BODY_FILE" --base "$BASE" --head "$CURRENT")
+[ -n "$ASSIGNEE" ] && BASE_ARGS+=(--assignee "$ASSIGNEE")
+[ -n "$REVIEWER" ] && BASE_ARGS+=(--reviewer "$REVIEWER")
+ARGS=("${BASE_ARGS[@]}")
 [ -n "$LABEL" ] && ARGS+=(--label "$LABEL")
 
 if ! URL=$(gh "${ARGS[@]}"); then
   if [ -n "$LABEL" ]; then
     echo "WARNING: PR creation failed with label '$LABEL'; retrying without it" >&2
-    URL=$(gh pr create --title "$TITLE" --body-file "$BODY_FILE" --base "$BASE" --head "$CURRENT")
+    URL=$(gh "${BASE_ARGS[@]}")
   else
     exit 1
   fi

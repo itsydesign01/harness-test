@@ -32,9 +32,9 @@ The script finds it by itself: the project's backend API base URL (`*API_BASE_UR
 bash "${CLAUDE_SKILL_DIR}/scripts/api-spec.sh" types POST /watereffect/gifticons --name CreateGifticon
 ```
 
-It prints `<Base>PathParams`, `<Base>Params` (query), `<Base>Request` (body) and `<Base>Response` as valid TypeScript, copied from the spec. Choose `--name` by the naming rule (`GetPosts`, `CreatePost`, ...).
+It prints `<Base>PathParams`, `<Base>Params` (query), `<Base>Request` (body) and `<Base>Response` as valid TypeScript, copied from the spec: an object shape as an `interface`, anything else (union, array, map, nullable) as a `type`. Choose `--name` by the naming rule (`GetPosts`, `CreatePost`, ...).
 
-- Put the output in the slice's type file. Do not rename fields, change `?`, or change enum values. You may move a repeated nested object into a named entity type (`Gifticon`) as long as its shape stays the same.
+- Put the output in the slice's type file. Do not rename fields, change `?`, or change enum values. You may move a repeated nested object into a named entity `interface` (`Gifticon`) as long as its shape stays the same.
 - `Response` is already the `data` of the `{ success, data }` envelope, so it is the `T` in `ApiResponse<T>`.
 - `not wrapped in an envelope` on a JSON response: do not assume `ApiResponse<T>`. Tell the user which operation it is and what it returns.
 - `Blob` response (file download): request it with `responseType: "blob"`. `Blob` body field (upload): send `FormData`.
@@ -45,6 +45,10 @@ It prints `<Base>PathParams`, `<Base>Params` (query), `<Base>Request` (body) and
 1. Add the endpoint, API function, query key and hook by the data rules. Use the spec's path and method exactly.
 2. Replace each matched `TODO` with the hook or function, and remove the TODO.
 3. Handle only the error statuses listed in the spec's responses. Use messages from the design or the spec; never invent one. If a message is missing, leave that branch out and report it.
+   - 422 with field errors on a form: put each on its field with React Hook Form `setError`, so it shows in the field's error slot, not a toast.
+   - Other errors: the DS `toast({ label })` in `onError`.
+4. Screen states for the wired data: loading with the DS `Skeleton` shaped like the content, an empty list with the project's empty-state component (`EmptyState`). Keep states the screen already builds.
+5. For each endpoint the code now calls, add its default handler to `src/mocks/handlers.ts` (tests fail on a request with no handler).
 
 ## Step 4 — Verify
 
