@@ -46,6 +46,16 @@ export const ROUTES = {
     HOME: "/",
   },
 
+  /** 직원 관리 경로 */
+  EMPLOYEES: {
+    /** 본사 직원 목록 (CF00101) */
+    HEADQUARTERS: "/employees/headquarters",
+    /** 협력사 직원 목록 (CF00201) */
+    PARTNERS: "/employees/partners",
+    /** 직원 상세 (CF00301, 동적 라우트) */
+    DETAIL: (employeeId: string) => `/employees/${employeeId}` as const,
+  },
+
   // ─── 아래는 프로젝트에 맞게 확장하세요 ───
 
   // /** 프로필 — MAIN 안에 추가 (src/app에 대응하는 page.tsx를 만든 뒤 해제) */
